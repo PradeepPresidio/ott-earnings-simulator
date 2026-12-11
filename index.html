@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTT earnings simulator</title>
+<meta name="description" content="Estimate what your own OTT movie and short-film app can earn from ads and subscriptions, what NMM Softwares charges, and what you keep each month.">
+<meta property="og:title" content="OTT earnings simulator · NMM Softwares">
+<meta property="og:description" content="Estimate what your own OTT movie and short-film app can earn from ads and subscriptions, what NMM Softwares charges, and what you keep each month.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#140f1a">
+<meta name="claude:search" content="An interactive calculator for planning a movie and short-film streaming app. Adjust viewers, watch time, ads, subscription plans and the size and quality of the video library to see monthly revenue, the platform fee and the profit you keep, with a profit-versus-viewers chart and a full breakdown. Dark cinema-style dashboard that works on phones and desktops.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140f1a;--panel:#1e1726;--panel2:#281f31;--line:#3a2f45;--ink:#f5f0f7;--mute:#b8adc3;--ads:#ff7a59;--subs:#ffc857;--fee:#a596ff;--keep:#3ddc97;--bad:#ff6b6b;--focus:#ffd37a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;margin:0;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px max(4vw,16px) 22px;background:radial-gradient(120% 140% at 0% 0%,#3a1f3f 0%,#1d1426 55%,#140f1a 100%);border-bottom:1px solid var(--line)}
+header .in{max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(30px,4.4vw,46px);letter-spacing:-.01em}
+header p{max-width:62ch;color:var(--mute);margin:10px 0 18px;font-size:16.5px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:#140f1a;border-color:var(--ink)}
+.chip.ghost{background:transparent;font-weight:500}
+.chip:disabled{opacity:.45;cursor:default}
+.bar .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.bar .lbl{color:var(--mute);font-size:14px;margin-right:2px}
+@media(max-width:600px){.bar .sep{display:none}}
+</style>
+<header>
+  <div class="in">
+    <h1>OTT earnings simulator</h1>
+    <p>Change any number and watch what your streaming app earns, what NMM Softwares charges, and what you keep each month.</p>
+    <div class="bar" role="group" aria-label="Scenario presets and actions">
+      <span class="lbl">Start from:</span>
+      <button class="chip" data-preset="slow" aria-pressed="false">Slow</button>
+      <button class="chip" data-preset="typical" aria-pressed="true">Typical</button>
+      <button class="chip" data-preset="strong" aria-pressed="false">Strong</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="chip ghost" id="undo" disabled>Undo</button>
+      <button class="chip ghost" id="reset">Reset</button>
+      <button class="chip ghost" id="copy">Copy summary</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;margin-bottom:16px}
+.card h2{font-size:19px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.card .intro{color:var(--mute);font-size:14.5px;margin:2px 0 10px}
+.row{padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.rl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rl label{font-weight:600;font-size:15.5px}
+.rl .val{display:flex;align-items:center;gap:6px}
+.rl .val input{width:7.5em;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 10px;text-align:right;font-size:16px}
+.rl .val span{color:var(--mute);font-size:14px}
+.help{font-size:13.5px;color:var(--mute);margin-top:2px}
+input[type=range]{width:100%;height:36px;margin:4px 0 0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--c,var(--keep)) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--c,var(--keep))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:4px solid var(--c,var(--keep))}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:4px solid var(--c,var(--keep))}
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--mute);cursor:pointer;min-height:44px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{width:46px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.sw input:checked+i{background:var(--keep)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:3px solid var(--focus);outline-offset:2px}
+.off .row{opacity:.4;pointer-events:none}
+.note{font-size:13.5px;background:var(--panel2);border-radius:10px;padding:10px 12px;margin:8px 0 12px;color:var(--mute)}
+.note b{color:var(--ink)}
+</style>
+<main>
+<section id="controls" aria-label="Your app's numbers">
+
+  <div class="card" id="c-aud" style="--c:var(--keep)">
+    <h2>Audience</h2>
+    <p class="intro">How many people use your app, and how much they watch.</p>
+    <div id="aud"></div>
+  </div>
+
+  <div class="card" id="c-ads" style="--c:var(--ads)">
+    <h2>Ads for free viewers <label class="sw"><input type="checkbox" id="adsOn" checked><i></i><span>On</span></label></h2>
+    <p class="intro">Free viewers watch with ad breaks. Google's ad network pays you for every 1,000 ads shown.</p>
+    <div id="ads"></div>
+    <p class="note" id="adNote"></p>
+  </div>
+
+  <div class="card" id="c-subs" style="--c:var(--subs)">
+    <h2>Subscription plans <label class="sw"><input type="checkbox" id="subsOn" checked><i></i><span>On</span></label></h2>
+    <p class="intro">Viewers pay monthly to remove ads and unlock better quality. Prices include 18% GST.</p>
+    <div id="subs"></div>
+    <div class="row" id="tierBox"></div>
+  </div>
+
+  <div class="card" id="c-lib" style="--c:var(--fee)">
+    <h2>Your video library</h2>
+    <p class="intro">Total hours of films you upload, and the best quality each film is available in. This sets how much storage you use.</p>
+    <div id="lib"></div>
+    <div class="row" id="mixBox"></div>
+  </div>
+
+</section>
+
+<style>
+#results{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
+@media(max-width:900px){#results{position:static;max-height:none;overflow:visible;padding-right:0}}
+.hero{background:linear-gradient(160deg,#25402f 0%,#1e1726 60%);border:1px solid #2f5a42;border-radius:18px;padding:20px 20px 18px;margin-bottom:16px}
+.hero.neg{background:linear-gradient(160deg,#4a2026 0%,#1e1726 60%);border-color:#6a2b33}
+.hero .k{font-size:15px;color:var(--mute);font-weight:500}
+.hero .big{font-family:Sora,Inter,sans-serif;font-size:clamp(38px,6vw,56px);font-weight:700;line-height:1.05;margin:4px 0 2px;letter-spacing:-.02em}
+.hero .sub{color:var(--mute);font-size:14.5px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.kpi{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px}
+.kpi .t{font-size:13px;color:var(--mute)}
+.kpi .v{font-weight:700;font-size:clamp(17px,2.4vw,21px);margin-top:2px}
+@media(max-width:420px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi:last-child{grid-column:1/-1}}
+.split{margin-top:16px}
+.split .t{font-size:13.5px;color:var(--mute);margin-bottom:6px}
+.stackbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line)}
+.stackbar div{height:100%;transition:width .25s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px;color:var(--mute)}
+.legend b{color:var(--ink);font-weight:600}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<aside id="results" aria-label="Results" aria-live="polite">
+  <div class="hero" id="hero">
+    <div class="k">You keep each month</div>
+    <div class="big num" id="keep">₹0</div>
+    <div class="sub" id="keepSub"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="t">App revenue</div><div class="v num" id="kRev"></div></div>
+      <div class="kpi"><div class="t">NMM fee</div><div class="v num" id="kFee"></div></div>
+      <div class="kpi"><div class="t">Break-even at</div><div class="v num" id="kBe"></div></div>
+    </div>
+    <div class="split">
+      <div class="t">Where your revenue comes from</div>
+      <div class="stackbar" id="srcBar"></div>
+      <div class="legend" id="srcLeg"></div>
+    </div>
+    <div class="split">
+      <div class="t">Where it goes</div>
+      <div class="stackbar" id="splitBar"></div>
+      <div class="legend" id="splitLeg"></div>
+    </div>
+  </div>
+
+<style>
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.panel h3{font-size:17px;margin-bottom:4px}
+.panel .intro{color:var(--mute);font-size:14px;margin:0 0 10px}
+#chart{width:100%;height:250px;display:block}
+#chart text{font:12.5px Inter,sans-serif;fill:var(--mute)}
+.feeList{list-style:none;margin:0;padding:0}
+.feeList li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.feeList li:first-child{border-top:0}
+.feeList li span:first-child{color:var(--mute)}
+.feeList li.on span{color:var(--ink);font-weight:700}
+.feeList li.tot{border-top:2px solid var(--fee);font-weight:700;font-size:16.5px}
+.feeList li.tot span{color:var(--ink)}
+.badge{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(165,150,255,.14);color:#d9d2ff;font-size:14px}
+.lock{font-size:13px;color:var(--mute);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 6px;text-align:right;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{border-top:0;color:var(--mute);font-weight:500;font-size:13px}
+tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mute);font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{display:none}.stack tr.tot td{border:0}.stack tr.tot{border-top:2px solid var(--line)}}
+</style>
+  <div class="panel">
+    <h3>Profit as your audience grows</h3>
+    <p class="intro">Your settings above, at every audience size. The dot is you.</p>
+    <svg id="chart" role="img" aria-label="Monthly profit by number of viewers"></svg>
+  </div>
+
+  <div class="panel">
+    <h3>What NMM Softwares charges</h3>
+    <p class="intro">Set by your viewers and storage. You pay the standard rate, never more than 40% of your revenue, and never less than the minimum service fee.</p>
+    <ul class="feeList num" id="feeList"></ul>
+    <div class="badge" id="feeBadge"></div>
+    <div class="lock">These charges are fixed by our pricing and can't be edited here. Streaming bandwidth is always included.</div>
+  </div>
+
+  <div class="panel">
+    <h3>Monthly breakdown</h3>
+    <p class="intro">What each source earns after GST and store fees.</p>
+    <div class="scroll"><table class="stack num" id="tbl"></table></div>
+  </div>
+</aside>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:22px max(4vw,16px) 110px;color:var(--mute);font-size:14px}
+footer .in{max-width:1240px;margin:0 auto}
+footer details{margin-bottom:14px}
+footer summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+footer ul{margin:6px 0 0;padding-left:20px}
+@media(min-width:901px){footer{padding-bottom:28px}}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:rgba(20,15,26,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+.mbar .m1{flex:1}
+.mbar .m1 .t{font-size:12.5px;color:var(--mute)}
+.mbar .m1 .v{font-family:Sora,Inter,sans-serif;font-weight:700;font-size:22px;line-height:1.1}
+.mbar .m2{font-size:12.5px;color:var(--mute);text-align:right}
+.mbar .m2 b{display:block;color:var(--ink);font-size:15px}
+.mbar button{min-height:44px;border-radius:12px;border:0;background:var(--ink);color:#140f1a;font-weight:700;padding:0 14px;cursor:pointer}
+@media(max-width:900px){.mbar{display:flex}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#140f1a;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;display:none;z-index:6;max-width:90vw}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:min(560px,92vw);width:100%}
+dialog textarea{width:100%;height:220px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 Inter,sans-serif}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+</style>
+<footer>
+  <div class="in">
+    <details>
+      <summary>How these numbers are worked out</summary>
+      <ul>
+        <li><b>Ad revenue</b> = viewers who see ads × hours watched × ads per hour × share of ad slots filled × (earnings per 1,000 ads ÷ 1,000). Each ad is 30 seconds.</li>
+        <li><b>Subscription revenue</b> = subscribers × plan price, minus 18% GST (included in the price), minus the payment fee: 15% through Google Play / App Store, about 2% through your website.</li>
+        <li><b>Storage</b> = library hours × GB per hour for each film's best quality, because every lower quality level is stored too: 720p 2.1 GB/hr, 1080p 4.1, 2K 7.3, 4K 9.5.</li>
+        <li><b>NMM fee</b> = viewer fee (₹3.50 per viewer for the first 10,000, ₹3.00 up to 50,000, ₹2.50 above; at least ₹10,000) + storage fee (1,000 GB included, then ₹4 per GB). Capped at 40% of your revenue, and never below the minimum service fee (₹6,500 up to 3,000 viewers, then rising smoothly to ₹8,500 at 5,000, ₹18,500 at 10,000, ₹33,500 at 25,000, ₹84,500 at 50,000 and ₹1,31,500 at 1,00,000, plus ₹3.50 per GB above 1,000 GB).</li>
+        <li><b>You keep</b> = revenue − NMM fee. It doesn't include your content, marketing, developer accounts or tax.</li>
+        <li>These are estimates. Ad earnings vary the most; your real rate is known after the first few months.</li>
+      </ul>
+    </details>
+    <div>NMM Softwares · Phone / WhatsApp: +91 63801 48971 · Free consultation, easy EMI options for the app build.</div>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar" aria-hidden="true">
+  <div class="m1"><div class="t">You keep / month</div><div class="v num" id="mKeep">₹0</div></div>
+  <div class="m2">NMM fee<b class="num" id="mFee">₹0</b></div>
+  <button id="mGo">Details</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="dlg"><p style="margin-top:0">Copy this summary:</p><textarea id="dlgText" readonly></textarea><p style="text-align:right;margin-bottom:0"><button class="chip" id="dlgClose">Close</button></p></dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const inr = v => (v < 0 ? '−' : '') + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
+const short = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; if (a >= 1e7) return s + '₹' + (a / 1e7).toFixed(2) + ' Cr'; if (a >= 1e5) return s + '₹' + (a / 1e5).toFixed(a >= 1e6 ? 1 : 2) + ' L'; return inr(v); };
+const n0 = v => Math.round(v).toLocaleString('en-IN');
+const axisFmt = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; if (a >= 1e5) return s + '₹' + +(a / 1e5).toFixed(1) + 'L'; if (a >= 1000) return s + '₹' + +(a / 1000).toFixed(0) + 'k'; return s + '₹' + a; };
+
+const GBH = { '720p': 2.09, '1080p': 4.12, '2K': 7.27, '4K': 9.52 };
+const QUAL = ['720p', '1080p', '2K', '4K'];
+const QCOL = { '720p': '#7fc8f8', '1080p': '#a596ff', '2K': '#ff9ecb', '4K': '#ffc857' };
+const MIN_TABLE = [[3000, 6500], [5000, 8500], [10000, 18500], [25000, 33500], [50000, 84500], [100000, 131500]];
+const SLABS = [[10000, 3.5], [50000, 3.0], [Infinity, 2.5]];
+const PRESETS = {
+  slow: { hours: 6, subPct: 4, ecpm: 50, fill: 60 },
+  typical: { hours: 10, subPct: 8, ecpm: 90, fill: 70 },
+  strong: { hours: 15, subPct: 12, ecpm: 150, fill: 80 }
+};
+const DEFAULT = {
+  users: 3000, hours: 10, adsOn: true, interval: 10, perBreak: 2, ecpm: 90, fill: 70,
+  subsOn: true, subPct: 8, store: 100,
+  tiers: [
+    { name: 'Basic', price: 39, q: '720p', ads: false, share: 50 },
+    { name: 'Premium', price: 69, q: '1080p', ads: false, share: 50 }
+  ],
+  libHours: 150, mix: { '720p': 0, '1080p': 100, '2K': 0, '4K': 0 }
+};
+const KEY = 'nmm-ott-sim-v1';
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = clone(DEFAULT);
+try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.tiers) S = Object.assign(clone(DEFAULT), saved); } catch (e) {}
+const hist = [];
+
+/* ---------- model ---------- */
+function storageGB(st) {
+  const tot = QUAL.reduce((a, q) => a + (+st.mix[q] || 0), 0) || 1;
+  const gbh = tot === 0 ? GBH['1080p'] : QUAL.reduce((a, q) => a + (st.mix[q] || 0) / tot * GBH[q], 0);
+  return st.libHours * gbh;
+}
+function viewerFee(u) {
+  let f = 0, prev = 0;
+  for (const [lim, r] of SLABS) { f += Math.max(0, Math.min(u, lim) - prev) * r; prev = lim; }
+  return Math.max(10000, Math.round(f));
+}
+function minFee(u, gb) {
+  let base = MIN_TABLE[0][1];
+  for (let i = 1; i < MIN_TABLE.length; i++) {
+    const [u0, f0] = MIN_TABLE[i - 1], [u1, f1] = MIN_TABLE[i];
+    if (u > u0) base = f0 + (Math.min(u, u1) - u0) / (u1 - u0) * (f1 - f0);
+  }
+  return Math.round(base + Math.max(0, gb - 1000) * 3.5);
+}
+function compute(st, uOverride) {
+  const u = uOverride ?? st.users;
+  const gb = storageGB(st);
+  const paid = st.subsOn ? u * st.subPct / 100 : 0;
+  const free = u - paid;
+  const feeRate = (st.store / 100) * 0.15 + (1 - st.store / 100) * 0.02;
+  const shareSum = st.tiers.reduce((a, t) => a + (+t.share || 0), 0) || 1;
+  let adHours = st.adsOn ? free * st.hours : 0, subNet = 0;
+  const tiers = st.tiers.map(t => {
+    const count = st.subsOn ? paid * (+t.share || 0) / shareSum : 0;
+    const net = count * t.price / 1.18 * (1 - feeRate);
+    if (t.ads && st.adsOn) adHours += count * st.hours;
+    subNet += net;
+    return { name: t.name, price: t.price, count, net };
+  });
+  const perHour = (60 / st.interval) * st.perBreak;
+  const imps = adHours * perHour * st.fill / 100;
+  const adRev = st.adsOn ? imps * st.ecpm / 1000 : 0;
+  const rev = adRev + subNet;
+  const vFee = viewerFee(u), sFee = Math.max(0, gb - 1000) * 4, standard = vFee + sFee;
+  const minimum = minFee(u, gb), cap = 0.4 * rev;
+  const fee = Math.max(minimum, Math.min(standard, cap));
+  const rule = fee === standard ? 'standard' : (fee === minimum ? 'minimum' : 'cap');
+  return { u, gb, paid, free, tiers, imps, adRev, subNet, rev, vFee, sFee, standard, minimum, cap, fee, rule, keep: rev - fee, perHour };
+}
+function breakEven(st) {
+  if (compute(st, 100).keep >= 0) return 100;
+  let lo = 100, hi = 100000;
+  if (compute(st, hi).keep < 0) return null;
+  for (let i = 0; i < 40; i++) { const m = Math.round((lo + hi) / 2); if (compute(st, m).keep >= 0) hi = m; else lo = m; if (hi - lo <= 10) break; }
+  return hi;
+}
+
+/* ---------- controls ---------- */
+const logPos = (v, a, b) => Math.round(Math.log(v / a) / Math.log(b / a) * 1000);
+const logVal = (p, a, b) => a * Math.pow(b / a, p / 1000);
+const nice = v => v < 1000 ? Math.round(v / 10) * 10 : v < 10000 ? Math.round(v / 100) * 100 : Math.round(v / 1000) * 1000;
+
+const SL = {
+  aud: [
+    { k: 'users', label: 'Monthly active viewers', min: 100, max: 100000, log: true, unit: 'viewers', help: 'People who open the app at least once a month.' },
+    { k: 'hours', label: 'Hours watched per viewer', min: 1, max: 40, step: 1, unit: 'hrs / month', help: 'About 10 hours means two or three films a month.' }
+  ],
+  ads: [
+    { k: 'interval', label: 'Ad break every', min: 5, max: 30, step: 1, unit: 'minutes', help: 'How often a break interrupts the film.' },
+    { k: 'perBreak', label: 'Ads per break', min: 1, max: 4, step: 1, unit: '× 30-sec ads', help: '2 ads = a 1-minute break.' },
+    { k: 'ecpm', label: 'Earnings per 1,000 ads', min: 20, max: 400, step: 5, unit: '₹ (eCPM)', help: 'What advertisers pay you per 1,000 ads. New apps usually earn ₹50–150.' },
+    { k: 'fill', label: 'Ad slots filled', min: 20, max: 100, step: 5, unit: '%', help: 'Not every break finds an advertiser.' }
+  ],
+  subs: [
+    { k: 'subPct', label: 'Viewers who subscribe', min: 0, max: 40, step: 0.5, unit: '% of viewers', help: 'New apps commonly convert 2–10% of viewers.' },
+    { k: 'store', label: 'Paying through app stores', min: 0, max: 100, step: 5, unit: '%', help: 'Stores take 15%; your website about 2%. The rest pay on your website.' }
+  ],
+  lib: [
+    { k: 'libHours', label: 'Total hours of content', min: 10, max: 3000, log: true, unit: 'hours', help: 'A 2-hour film counts as 2 hours.' }
+  ]
+};
+
+function sliderHTML(d) {
+  const pos = d.log ? logPos(S[d.k], d.min, d.max) : S[d.k];
+  const rmin = d.log ? 0 : d.min, rmax = d.log ? 1000 : d.max, step = d.log ? 1 : d.step;
+  return `<div class="row"><div class="rl"><label for="r-${d.k}">${d.label}</label><span class="val"><input id="n-${d.k}" type="number" inputmode="decimal" min="${d.min}" max="${d.max}" step="${d.step || 1}" value="${S[d.k]}" aria-label="${d.label}"><span>${d.unit}</span></span></div>
+  <input type="range" id="r-${d.k}" min="${rmin}" max="${rmax}" step="${step}" value="${pos}" aria-label="${d.label}">
+  <div class="help">${d.help}</div></div>`;
+}
+function paintRange(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
+function buildSliders() {
+  for (const g of Object.keys(SL)) $('#' + g).innerHTML = SL[g].map(sliderHTML).join('');
+  for (const g of Object.keys(SL)) for (const d of SL[g]) {
+    const r = $('#r-' + d.k), n = $('#n-' + d.k);
+    paintRange(r);
+    r.addEventListener('input', () => {
+      let v = d.log ? nice(logVal(+r.value, d.min, d.max)) : +r.value;
+      S[d.k] = v; n.value = v; paintRange(r); changed();
+    });
+    n.addEventListener('change', () => {
+      let v = Math.min(d.max, Math.max(d.min, +n.value || d.min));
+      S[d.k] = v; n.value = v; r.value = d.log ? logPos(v, d.min, d.max) : v; paintRange(r); changed();
+    });
+  }
+}
+function syncSliders() {
+  for (const g of Object.keys(SL)) for (const d of SL[g]) {
+    const r = $('#r-' + d.k), n = $('#n-' + d.k);
+    n.value = S[d.k]; r.value = d.log ? logPos(S[d.k], d.min, d.max) : S[d.k]; paintRange(r);
+  }
+  $('#adsOn').checked = S.adsOn; $('#subsOn').checked = S.subsOn;
+}
+
+/* tiers */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function tiersHTML() {
+  const sum = S.tiers.reduce((a, t) => a + (+t.share || 0), 0);
+  return `<style>
+.tier{background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1fr);gap:10px}
+.tier label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}
+.tier label.sw{display:inline-flex;font-size:14px;margin:0;color:var(--ink)}
+.tier input,.tier select{width:100%;height:42px;border-radius:9px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
+.tier .t2{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.tier .t2 .sh{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
+.tier .t2 .sh input{width:5em}
+.tier .rm{margin-left:auto;min-height:44px;background:none;border:1px solid var(--line);border-radius:10px;padding:0 12px;color:var(--mute);cursor:pointer}
+.addt{min-height:44px;border-radius:10px;border:1px dashed var(--line);background:none;width:100%;cursor:pointer;color:var(--ink);font-weight:600}
+@media(max-width:480px){.tier{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tier .nm{grid-column:1/-1}}
+</style>
+<div class="rl" style="margin-bottom:8px"><label>Your plans</label><span class="small">${S.tiers.length} of 4</span></div>
+${S.tiers.map((t, i) => `<div class="tier" data-i="${i}">
+ <div class="nm"><label for="tn${i}">Plan name</label><input id="tn${i}" data-f="name" value="${esc(t.name)}" maxlength="20"></div>
+ <div><label for="tp${i}">Price ₹ / month</label><input id="tp${i}" data-f="price" type="number" inputmode="numeric" min="0" max="999" value="${t.price}"></div>
+ <div><label for="tq${i}">Best quality</label><select id="tq${i}" data-f="q">${['480p', ...QUAL].map(q => `<option ${q === t.q ? 'selected' : ''}>${q}</option>`).join('')}</select></div>
+ <div class="t2">
+  <label class="sw"><input type="checkbox" data-f="ads" ${t.ads ? 'checked' : ''}><i></i><span>Shows ads</span></label>
+  <div class="sh"><label for="ts${i}" style="margin:0;font-size:13.5px">Share of subscribers</label><input id="ts${i}" data-f="share" type="number" inputmode="numeric" min="0" max="100" value="${t.share}"><span class="small">%</span></div>
+  ${S.tiers.length > 1 ? `<button class="rm" data-rm="${i}" aria-label="Remove ${esc(t.name)} plan">Remove</button>` : ''}
+ </div></div>`).join('')}
+${Math.round(sum) !== 100 ? `<p class="note">Plan shares add up to <b>${Math.round(sum)}%</b>. We scale them to 100% in the results.</p>` : ''}
+${S.tiers.length < 4 ? `<button class="addt" id="addTier">+ Add a plan</button>` : ''}`;
+}
+function buildTiers() {
+  const box = $('#tierBox');
+  box.innerHTML = tiersHTML();
+  box.querySelectorAll('.tier').forEach(el => {
+    const i = +el.dataset.i;
+    el.querySelectorAll('[data-f]').forEach(inp => {
+      const ev = inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input';
+      inp.addEventListener(ev, () => {
+        const f = inp.dataset.f;
+        let v = inp.type === 'checkbox' ? inp.checked : inp.value;
+        if (f === 'price' || f === 'share') v = Math.max(0, Math.min(f === 'price' ? 999 : 100, +v || 0));
+        S.tiers[i][f] = v; changed(f === 'share');
+      });
+    });
+  });
+  box.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { S.tiers.splice(+b.dataset.rm, 1); buildTiers(); changed(); }));
+  const add = $('#addTier');
+  if (add) add.addEventListener('click', () => { const sum = S.tiers.reduce((x, t) => x + (+t.share || 0), 0) || 1; S.tiers.forEach(t => t.share = Math.round(t.share / sum * 85)); const names = ['Ultra', 'Family', 'Annual', 'Plus']; const nm = names.find(x => !S.tiers.some(t => t.name === x)) || 'New plan'; S.tiers.push({ name: nm, price: 99, q: '4K', ads: false, share: 100 - S.tiers.reduce((x, t) => x + t.share, 0) }); buildTiers(); changed(); });
+}
+
+/* quality mix */
+function buildMix() {
+  const box = $('#mixBox');
+  box.innerHTML = `<div class="rl"><label>Best quality of your films</label><span class="small">share of library hours</span></div>
+  <div class="stackbar" id="mixBar" style="margin:10px 0 4px"></div>
+  ${QUAL.map(q => `<div class="rl" style="margin-top:10px"><label for="m-${q}" style="font-weight:500"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${QCOL[q]};margin-right:8px"></i>Up to ${q} <span class="small">· ${GBH[q]} GB/hr</span></label><span class="val"><input id="mn-${q}" type="number" inputmode="numeric" min="0" max="100" value="${S.mix[q]}" aria-label="Percent of library up to ${q}"><span>%</span></span></div>
+  <input type="range" id="m-${q}" min="0" max="100" step="5" value="${S.mix[q]}" style="--c:${QCOL[q]}" aria-label="Percent of library up to ${q}">`).join('')}
+  <p class="note" id="mixNote"></p>`;
+  QUAL.forEach(q => {
+    const r = $('#m-' + q), n = $('#mn-' + q);
+    paintRange(r);
+    const set = v => {
+      v = Math.max(0, Math.min(100, Math.round(v)));
+      const others = QUAL.filter(x => x !== q), rest = 100 - v;
+      const osum = others.reduce((a, x) => a + S.mix[x], 0);
+      S.mix[q] = v;
+      if (osum > 0) { let acc = 0; others.forEach((x, j) => { const nv = j === others.length - 1 ? rest - acc : Math.round(S.mix[x] / osum * rest); S.mix[x] = Math.max(0, nv); acc += S.mix[x]; }); }
+      else { S.mix[others[0]] = rest; }
+      QUAL.forEach(x => { $('#m-' + x).value = S.mix[x]; $('#mn-' + x).value = S.mix[x]; paintRange($('#m-' + x)); });
+      changed();
+    };
+    r.addEventListener('input', () => set(+r.value));
+    n.addEventListener('change', () => set(+n.value));
+  });
+}
+
+/* ---------- render ---------- */
+function setBar(el, parts) {
+  const tot = parts.reduce((a, p) => a + Math.max(0, p.v), 0) || 1;
+  el.innerHTML = parts.map(p => `<div style="width:${Math.max(0, p.v) / tot * 100}%;background:${p.c}" title="${esc(p.l)}"></div>`).join('');
+}
+function drawChart(R) {
+  const svg = $('#chart');
+  const W = svg.clientWidth || 600, H = 250, L = 62, Rm = 16, T = 18, B = 34;
+  const us = []; for (let i = 0; i <= 60; i++) us.push(100 * Math.pow(1000, i / 60));
+  const pts = us.map(u => ({ u, k: compute(S, u).keep }));
+  const maxK = Math.max(1000, ...pts.map(p => p.k)), minK = Math.min(0, ...pts.map(p => p.k));
+  const pad = (maxK - minK) * 0.08;
+  const y1 = maxK + pad, y0v = minK - (minK < 0 ? pad : 0);
+  const X = u => L + Math.log10(u / 100) / 3 * (W - L - Rm);
+  const Y = v => T + (y1 - v) / (y1 - y0v) * (H - T - B);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p.u).toFixed(1) + ',' + Y(p.k).toFixed(1)).join('');
+  const zy = Y(0);
+  const step = (() => { const raw = (y1 - y0v) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))); const n = raw / mag; return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * mag; })();
+  let grid = '';
+  for (let v = Math.ceil(y0v / step) * step; v <= y1; v += step) {
+    grid += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#6d5f7a' : '#2f2639'}" stroke-width="${v === 0 ? 1.5 : 1}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${axisFmt(v)}</text>`;
+  }
+  const xt = [100, 1000, 10000, 100000].map(u => `<text x="${X(u)}" y="${H - 12}" text-anchor="${u === 100 ? 'start' : u === 100000 ? 'end' : 'middle'}">${u >= 1000 ? (u / 1000) + 'k' : u}</text>`).join('');
+  const be = breakEven(S);
+  const beLine = be && be > 100 ? `<line x1="${X(be)}" x2="${X(be)}" y1="${T}" y2="${H - B}" stroke="#a596ff" stroke-dasharray="4 4"/><text x="${X(be) + 6}" y="${T + 12}" fill="#d9d2ff">break-even ${n0(be)}</text>` : '';
+  const cx = X(R.u), cy = Y(R.keep);
+  const lblRight = cx < W * 0.62;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<defs><clipPath id="cpPos"><rect x="0" y="0" width="${W}" height="${Math.max(0, zy)}"/></clipPath><clipPath id="cpNeg"><rect x="0" y="${zy}" width="${W}" height="${Math.max(0, H - zy)}"/></clipPath></defs>
+  ${grid}${xt}<text x="${(L + W - Rm) / 2}" y="${H - 12}" text-anchor="middle" opacity="0">.</text>${beLine}
+  <path d="${d}" fill="none" stroke="var(--keep)" stroke-width="3" clip-path="url(#cpPos)"/>
+  <path d="${d}" fill="none" stroke="var(--bad)" stroke-width="3" clip-path="url(#cpNeg)"/>
+  <circle cx="${cx}" cy="${cy}" r="7" fill="${R.keep >= 0 ? 'var(--keep)' : 'var(--bad)'}" stroke="#140f1a" stroke-width="3"/>
+  <text x="${cx + (lblRight ? 12 : -12)}" y="${Math.max(T + 12, cy - 10)}" text-anchor="${lblRight ? 'start' : 'end'}" style="fill:var(--ink);font-weight:600">You: ${short(R.keep)}</text>
+  <text x="${W - Rm}" y="${H - 1}" text-anchor="end" font-size="11">viewers (log scale)</text>`;
+}
+function render() {
+  const R = compute(S);
+  const be = breakEven(S);
+  $('#keep').textContent = inr(R.keep);
+  $('#hero').classList.toggle('neg', R.keep < 0);
+  $('#keepSub').textContent = R.keep >= 0 ? `${short(R.keep * 12)} a year · ${R.rev > 0 ? Math.round(R.keep / R.rev * 100) : 0}% of your revenue` : `You're ${inr(-R.keep)} short this month. Grow viewers or trim the library.`;
+  $('#kRev').textContent = inr(R.rev);
+  $('#kFee').textContent = inr(R.fee);
+  $('#kBe').textContent = be === null ? 'over 1L' : (be <= 100 ? 'from day one' : n0(be) + ' viewers');
+  $('#mKeep').textContent = inr(R.keep); $('#mFee').textContent = inr(R.fee);
+  $('#mKeep').style.color = R.keep < 0 ? 'var(--bad)' : 'var(--keep)';
+  const keepPos = Math.max(0, R.keep);
+  setBar($('#splitBar'), [{ v: R.fee, c: 'var(--fee)', l: 'NMM fee' }, { v: keepPos, c: 'var(--keep)', l: 'You keep' }]);
+  setBar($('#srcBar'), [{ v: R.adRev, c: 'var(--ads)', l: 'Ads' }, { v: R.subNet, c: 'var(--subs)', l: 'Subscriptions' }]);
+  $('#srcLeg').innerHTML = R.rev > 0
+    ? `<span><i style="background:var(--ads)"></i>Ads <b>${inr(R.adRev)}</b> · ${Math.round(R.adRev / R.rev * 100)}%</span><span><i style="background:var(--subs)"></i>Subscriptions <b>${inr(R.subNet)}</b> · ${Math.round(R.subNet / R.rev * 100)}%</span>`
+    : `<span>Turn on ads or subscriptions to earn revenue.</span>`;
+  $('#splitLeg').innerHTML = R.rev > 0
+    ? `<span><i style="background:var(--keep)"></i>You keep <b>${Math.round(keepPos / R.rev * 100)}%</b></span><span><i style="background:var(--fee)"></i>NMM fee <b>${Math.round(R.fee / R.rev * 100)}%</b>${R.fee > R.rev ? ' (more than revenue)' : ''}</span>`
+    : '';
+
+  const adMin = R.perHour * 0.5;
+  $('#adNote').innerHTML = S.adsOn
+    ? `<b>${adMin.toFixed(adMin % 1 ? 1 : 0)} min of ads per hour</b> (${Math.round(adMin / 60 * 100)}% of viewing time) · ${n0(R.imps)} ads shown a month`
+    : `Ads are off, so free viewers earn nothing. Consider keeping a free tier with ads.`;
+  $('#c-ads').classList.toggle('off', !S.adsOn);
+  $('#c-subs').classList.toggle('off', !S.subsOn);
+  $('#tierBox').style.opacity = S.subsOn ? 1 : .4; $('#tierBox').style.pointerEvents = S.subsOn ? '' : 'none';
+
+  setBar($('#mixBar'), QUAL.map(q => ({ v: S.mix[q] * GBH[q], c: QCOL[q], l: q })));
+  $('#mixNote').innerHTML = `Storage used: <b>${n0(R.gb)} GB</b> · ${R.gb <= 1000 ? `fits in the 1,000 GB included (${n0(1000 - R.gb)} GB free)` : `${n0(R.gb - 1000)} GB above the 1,000 GB included`}`;
+
+  const li = (l, v, on, cls) => `<li class="${on ? 'on' : ''} ${cls || ''}"><span>${l}</span><span>${v}</span></li>`;
+  $('#feeList').innerHTML =
+    li(`Viewer fee · ${n0(R.u)} viewers`, inr(R.vFee)) +
+    li(`Storage fee · ${n0(Math.max(0, R.gb - 1000))} GB above 1,000`, inr(R.sFee)) +
+    li('Standard rate', inr(R.standard), R.rule === 'standard') +
+    li('Fair-Share cap (40% of revenue)', inr(R.cap), R.rule === 'cap') +
+    li('Minimum service fee', inr(R.minimum), R.rule === 'minimum') +
+    li('You pay', inr(R.fee), false, 'tot');
+  $('#feeBadge').textContent = R.rule === 'standard' ? 'You pay the standard rate. It is below 40% of your revenue.'
+    : R.rule === 'cap' ? `Fair-Share Promise applied: you pay 40% of revenue and save ${inr(R.standard - R.fee)} on the standard rate.`
+    : `Minimum service fee applies. It covers hosting and streaming in slower months.`;
+
+  const tierRows = S.subsOn ? R.tiers.map(t => `<tr><td>${esc(t.name)} plan</td><td data-l="Detail">${n0(t.count)} subscribers × ${inr(t.price)}</td><td data-l="Per month">${inr(t.net)}</td></tr>`).join('') : '';
+  $('#tbl').innerHTML = `<thead><tr><th>Source</th><th>Detail</th><th>Per month</th></tr></thead><tbody>
+   <tr><td>Ads</td><td data-l="Detail">${S.adsOn ? n0(R.imps) + ' ads at ' + inr(S.ecpm) + ' per 1,000' : 'off'}</td><td data-l="Per month">${inr(R.adRev)}</td></tr>
+   ${tierRows}
+   <tr class="tot"><td>Revenue</td><td data-l="Detail">${n0(R.free)} free · ${n0(R.paid)} paying</td><td data-l="Per month">${inr(R.rev)}</td></tr>
+   <tr><td>NMM fee</td><td data-l="Detail">${R.rule === 'cap' ? 'Fair-Share cap' : R.rule === 'minimum' ? 'minimum fee' : 'standard rate'}</td><td data-l="Per month">−${inr(R.fee).replace('−', '')}</td></tr>
+   <tr class="tot"><td>You keep</td><td data-l="Detail">${inr(R.keep * 12)} a year</td><td data-l="Per month">${inr(R.keep)}</td></tr></tbody>`;
+  drawChart(R);
+  document.querySelectorAll('[data-preset]').forEach(b => {
+    const p = PRESETS[b.dataset.preset];
+    b.setAttribute('aria-pressed', Object.keys(p).every(k => S[k] === p[k]) ? 'true' : 'false');
+  });
+  $('#undo').disabled = hist.length === 0;
+}
+
+/* ---------- state changes ---------- */
+let last = JSON.stringify(S), timer = 0, pending = null;
+function changed(rebuildTiers) {
+  if (pending === null) pending = last;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (pending !== JSON.stringify(S)) { hist.push(pending); if (hist.length > 50) hist.shift(); }
+    pending = null; last = JSON.stringify(S);
+    try { localStorage.setItem(KEY, last); } catch (e) {}
+    if (rebuildTiers) buildTiers();
+    render();
+  }, 350);
+  render();
+}
+function load(st) { S = st; buildTiers(); buildMix(); syncSliders(); last = JSON.stringify(S); try { localStorage.setItem(KEY, last); } catch (e) {} render(); }
+
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+  hist.push(JSON.stringify(S)); load(Object.assign(clone(S), PRESETS[b.dataset.preset]));
+}));
+$('#undo').addEventListener('click', () => { if (hist.length) load(JSON.parse(hist.pop())); });
+$('#reset').addEventListener('click', () => { hist.push(JSON.stringify(S)); load(clone(DEFAULT)); });
+$('#adsOn').addEventListener('change', e => { S.adsOn = e.target.checked; changed(); });
+$('#subsOn').addEventListener('change', e => { S.subsOn = e.target.checked; changed(); });
+$('#mGo').addEventListener('click', () => $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2200); };
+$('#copy').addEventListener('click', async () => {
+  const R = compute(S), be = breakEven(S);
+  const txt = `OTT app estimate (NMM Softwares simulator)
+Viewers: ${n0(S.users)} a month, ${S.hours} hrs each
+Ads: ${S.adsOn ? `break every ${S.interval} min, ${S.perBreak} ads, ₹${S.ecpm} per 1,000, ${S.fill}% filled` : 'off'}
+Subscriptions: ${S.subsOn ? `${S.subPct}% of viewers; ` + S.tiers.map(t => `${t.name} ₹${t.price} (${t.q}${t.ads ? ', ads' : ''})`).join(', ') : 'off'}
+Library: ${n0(S.libHours)} hours, ${n0(R.gb)} GB
+Revenue: ${inr(R.rev)} / month (ads ${inr(R.adRev)}, subscriptions ${inr(R.subNet)})
+NMM fee: ${inr(R.fee)} / month
+You keep: ${inr(R.keep)} / month (${inr(R.keep * 12)} a year)
+Break-even: ${be === null ? 'over 1,00,000 viewers' : n0(be) + ' viewers'}`;
+  try { await navigator.clipboard.writeText(txt); toast('Summary copied'); }
+  catch (e) { $('#dlgText').value = txt; $('#dlg').showModal(); $('#dlgText').select(); }
+});
+$('#dlgClose').addEventListener('click', () => $('#dlg').close());
+const ro = new ResizeObserver(() => drawChart(compute(S)));
+ro.observe($('#chart'));
+
+buildSliders(); buildTiers(); buildMix(); syncSliders(); render();
+}
+</script>
+</body>
+</html>
