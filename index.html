@@ -8,226 +8,291 @@
 <meta property="og:title" content="OTT earnings simulator · NMM Softwares">
 <meta property="og:description" content="Estimate what your own OTT movie and short-film app can earn from ads and subscriptions, what NMM Softwares charges, and what you keep each month.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#140f1a">
-<meta name="claude:search" content="An interactive calculator for planning a movie and short-film streaming app. Adjust viewers, watch time, ads, subscription plans and the size and quality of the video library to see monthly revenue, the platform fee and the profit you keep, with a profit-versus-viewers chart and a full breakdown. Dark cinema-style dashboard that works on phones and desktops.">
+<meta name="claude:search" content="An interactive calculator for planning a movie and short-film streaming app. Adjust viewers, watch time, ads, subscription plans and the size and quality of the video library to see monthly revenue, the platform fee and the profit you keep, with a profit-versus-viewers chart and a full breakdown. Refined dashboard with light and dark modes that works on phones and desktops.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('nmm-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:dark;--bg:#140f1a;--panel:#1e1726;--panel2:#281f31;--line:#3a2f45;--ink:#f5f0f7;--mute:#b8adc3;--ads:#ff7a59;--subs:#ffc857;--fee:#a596ff;--keep:#3ddc97;--bad:#ff6b6b;--focus:#ffd37a}
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f9,#110d16);--bg2:light-dark(#efeaf4,#1a1421);
+--card:light-dark(#ffffff,#1b1522);--card2:light-dark(#f6f3f8,#241c2d);
+--line:light-dark(#e7e1ec,#30273a);--line2:light-dark(#d8d0e0,#3f3449);
+--ink:light-dark(#1a1220,#f4eff7);--mute:light-dark(#6c6176,#a99db5);--faint:light-dark(#8d8297,#857993);
+--brand:light-dark(#5b3fd6,#a493ff);
+--ads:light-dark(#ea5a2f,#ff7f5c);--subs:light-dark(#d49400,#ffc857);--fee:light-dark(#6d5bf6,#a596ff);
+--keep:light-dark(#0c9e66,#3ddc97);--keep-soft:light-dark(#e6f7ef,#14261d);--bad:light-dark(#d93a3a,#ff6b6b);--bad-soft:light-dark(#fdecec,#2c171a);
+--grid:light-dark(#eee9f2,#272030);--shadow:0 1px 2px light-dark(rgba(30,15,45,.06),rgba(0,0,0,.35));
+--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;margin:0;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;margin:0;line-height:1.1;letter-spacing:-.015em}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
-.small{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{padding:28px max(4vw,16px) 22px;background:radial-gradient(120% 140% at 0% 0%,#3a1f3f 0%,#1d1426 55%,#140f1a 100%);border-bottom:1px solid var(--line)}
-header .in{max-width:1240px;margin:0 auto}
-header h1{font-size:clamp(30px,4.4vw,46px);letter-spacing:-.01em}
-header p{max-width:62ch;color:var(--mute);margin:10px 0 18px;font-size:16.5px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:15px}
-.chip[aria-pressed=true]{background:var(--ink);color:#140f1a;border-color:var(--ink)}
-.chip.ghost{background:transparent;font-weight:500}
-.chip:disabled{opacity:.45;cursor:default}
-.bar .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
-.bar .lbl{color:var(--mute);font-size:14px;margin-right:2px}
-@media(max-width:600px){.bar .sep{display:none}}
+.top{background:linear-gradient(180deg,var(--bg2),var(--bg));border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 18px}
+.brandrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:var(--mute)}
+.brand svg{width:26px;height:26px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;min-height:34px;padding:0 13px;font-size:13.5px;font-weight:500;color:var(--mute);transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow),0 0 0 1px var(--line)}
+.seg button:hover{color:var(--ink)}
+.top h1{font-size:clamp(30px,4.2vw,44px);font-weight:800}
+.top p{color:var(--mute);margin:8px 0 18px;max-width:60ch;font-size:16px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tools .seg button{min-height:40px;padding:0 18px;font-size:14.5px}
+.acts{display:flex;gap:6px}
+.ib{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;color:var(--mute);transition:color .15s,border-color .15s}
+.ib:hover:not(:disabled){color:var(--ink);border-color:var(--line2)}
+.ib:disabled{opacity:.45;cursor:default}
+.ib svg{width:16px;height:16px}
+@media(max-width:520px){.ib span{display:none}.ib{padding:0 11px;min-width:42px;justify-content:center}}
 </style>
-<header>
+<header class="top">
   <div class="in">
+    <div class="brandrow">
+      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M12.5 10.5v11l9-5.5z" fill="#fff"/></svg>NMM Softwares</div>
+      <div class="seg" role="group" aria-label="Colour theme" id="theme">
+        <button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button>
+      </div>
+    </div>
     <h1>OTT earnings simulator</h1>
-    <p>Change any number and watch what your streaming app earns, what NMM Softwares charges, and what you keep each month.</p>
-    <div class="bar" role="group" aria-label="Scenario presets and actions">
-      <span class="lbl">Start from:</span>
-      <button class="chip" data-preset="slow" aria-pressed="false">Slow</button>
-      <button class="chip" data-preset="typical" aria-pressed="true">Typical</button>
-      <button class="chip" data-preset="strong" aria-pressed="false">Strong</button>
-      <span class="sep" aria-hidden="true"></span>
-      <button class="chip ghost" id="undo" disabled>Undo</button>
-      <button class="chip ghost" id="reset">Reset</button>
-      <button class="chip ghost" id="copy">Copy summary</button>
+    <p>Tune your audience, ads, plans and library. See what your streaming app earns, what we charge, and what you keep each month.</p>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Scenario preset">
+        <button data-preset="slow">Slow</button><button data-preset="typical">Typical</button><button data-preset="strong">Strong</button>
+      </div>
+      <div class="acts">
+        <button class="ib" id="undo" disabled aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button>
+        <button class="ib" id="reset" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button>
+        <button class="ib" id="copy" aria-label="Copy summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy summary</span></button>
+      </div>
     </div>
   </div>
 </header>
 
 <style>
-main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;margin-bottom:16px}
-.card h2{font-size:19px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
-.card .intro{color:var(--mute);font-size:14.5px;margin:2px 0 10px}
-.row{padding:12px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.rl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.rl label{font-weight:600;font-size:15.5px}
-.rl .val{display:flex;align-items:center;gap:6px}
-.rl .val input{width:7.5em;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 10px;text-align:right;font-size:16px}
-.rl .val span{color:var(--mute);font-size:14px}
-.help{font-size:13.5px;color:var(--mute);margin-top:2px}
-input[type=range]{width:100%;height:36px;margin:4px 0 0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--c,var(--keep)) var(--p,50%),var(--line) var(--p,50%))}
-input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}
-input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--c,var(--keep))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:4px solid var(--c,var(--keep))}
-input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ink);border:4px solid var(--c,var(--keep))}
-.sw{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--mute);cursor:pointer;min-height:44px}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:22px;align-items:start}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:16px}
+.sec-h{display:flex;align-items:center;gap:12px;padding:16px 18px 4px}
+.sec-h .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.sec-h .ic svg{width:18px;height:18px}
+.sec-h h2{font-size:17px;font-weight:700}
+.sec-h p{margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.35}
+.sec-h .tx{flex:1}
+.sec-b{padding:4px 18px 12px}
+.sec.off .sec-b{opacity:.38;pointer-events:none;filter:saturate(.3)}
+.ctl{padding:14px 0 10px;border-top:1px solid var(--line)}
+.ctl:first-child{border-top:0}
+.ctl-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ctl-h label{font-weight:600;font-size:14.5px}
+.pill{display:inline-flex;align-items:baseline;gap:5px;background:var(--card2);border:1px solid transparent;border-radius:9px;padding:5px 10px;transition:border-color .15s;flex:none}
+.pill:hover,.pill:focus-within{border-color:var(--line2)}
+.pill input{width:5.2ch;border:0;background:none;text-align:right;font:600 16px/1.3 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;padding:0;-moz-appearance:textfield;appearance:textfield}
+.pill input::-webkit-outer-spin-button,.pill input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pill input:focus{outline:0}
+.pill .u{font-size:13px;color:var(--mute);white-space:nowrap}
+.pill.w input{width:7ch}
+.hint{margin:0;font-size:12.5px;color:var(--faint)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:6px 0 0;background:transparent;cursor:pointer;--p:50%;--c:var(--brand)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--c)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--card);border:2px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .12s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--c)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;color:var(--mute);min-height:40px;position:relative;flex:none}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}
-.sw i{width:46px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}
-.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .15s}
-.sw input:checked+i{background:var(--keep)}
-.sw input:checked+i::after{transform:translateX(20px)}
-.sw input:focus-visible+i{outline:3px solid var(--focus);outline-offset:2px}
-.off .row{opacity:.4;pointer-events:none}
-.note{font-size:13.5px;background:var(--panel2);border-radius:10px;padding:10px 12px;margin:8px 0 12px;color:var(--mute)}
-.note b{color:var(--ink)}
+.sw i{flex:none;width:38px;height:22px;border-radius:11px;background:var(--line2);position:relative;transition:background .18s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s}
+.sw input:checked+i{background:var(--c,var(--keep))}
+.sw input:checked+i::after{transform:translateX(16px)}
+.sw input:focus-visible+i{outline:2px solid var(--brand);outline-offset:2px}
+.callout{font-size:13.5px;color:var(--mute);background:var(--card2);border-radius:10px;padding:10px 12px;margin:6px 0 4px}
+.callout b{color:var(--ink);font-weight:600}
 </style>
 <main>
 <section id="controls" aria-label="Your app's numbers">
 
-  <div class="card" id="c-aud" style="--c:var(--keep)">
-    <h2>Audience</h2>
-    <p class="intro">How many people use your app, and how much they watch.</p>
-    <div id="aud"></div>
+  <div class="sec" id="s-aud" style="--c:var(--keep)">
+    <div class="sec-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></div><div class="tx"><h2>Audience</h2><p>How many people use your app, and how much they watch</p></div></div>
+    <div class="sec-b" id="aud"></div>
   </div>
 
-  <div class="card" id="c-ads" style="--c:var(--ads)">
-    <h2>Ads for free viewers <label class="sw"><input type="checkbox" id="adsOn" checked><i></i><span>On</span></label></h2>
-    <p class="intro">Free viewers watch with ad breaks. Google's ad network pays you for every 1,000 ads shown.</p>
-    <div id="ads"></div>
-    <p class="note" id="adNote"></p>
+  <div class="sec" id="s-ads" style="--c:var(--ads)">
+    <div class="sec-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M7 15l2.2-6 2.3 6M7.7 13.2h3"/><path d="M14.5 9v6h1.8a3 3 0 0 0 0-6z"/></svg></div><div class="tx"><h2>Ads for free viewers</h2><p>Ad breaks during films, paid per 1,000 ads shown</p></div><label class="sw"><input type="checkbox" id="adsOn" checked aria-label="Ads on"><i></i></label></div>
+    <div class="sec-b"><div id="ads"></div><div class="callout num" id="adNote"></div></div>
   </div>
 
-  <div class="card" id="c-subs" style="--c:var(--subs)">
-    <h2>Subscription plans <label class="sw"><input type="checkbox" id="subsOn" checked><i></i><span>On</span></label></h2>
-    <p class="intro">Viewers pay monthly to remove ads and unlock better quality. Prices include 18% GST.</p>
-    <div id="subs"></div>
-    <div class="row" id="tierBox"></div>
+  <div class="sec" id="s-subs" style="--c:var(--subs)">
+    <div class="sec-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 12 3l9 5.5-9 5.5z"/><path d="M3 13.5 12 19l9-5.5"/></svg></div><div class="tx"><h2>Subscription plans</h2><p>Monthly plans that remove ads and unlock quality · prices include GST</p></div><label class="sw"><input type="checkbox" id="subsOn" checked aria-label="Subscriptions on"><i></i></label></div>
+    <div class="sec-b"><div id="subs"></div><div id="tierBox"></div></div>
   </div>
 
-  <div class="card" id="c-lib" style="--c:var(--fee)">
-    <h2>Your video library</h2>
-    <p class="intro">Total hours of films you upload, and the best quality each film is available in. This sets how much storage you use.</p>
-    <div id="lib"></div>
-    <div class="row" id="mixBox"></div>
+  <div class="sec" id="s-lib" style="--c:var(--fee)">
+    <div class="sec-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 4v5M16 4v5M10 13.5l4 2.5-4 2.5z"/></svg></div><div class="tx"><h2>Video library</h2><p>Hours of films and their best quality set your storage</p></div></div>
+    <div class="sec-b"><div id="lib"></div><div id="mixBox"></div></div>
   </div>
 
 </section>
 
 <style>
-#results{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
-@media(max-width:900px){#results{position:static;max-height:none;overflow:visible;padding-right:0}}
-.hero{background:linear-gradient(160deg,#25402f 0%,#1e1726 60%);border:1px solid #2f5a42;border-radius:18px;padding:20px 20px 18px;margin-bottom:16px}
-.hero.neg{background:linear-gradient(160deg,#4a2026 0%,#1e1726 60%);border-color:#6a2b33}
-.hero .k{font-size:15px;color:var(--mute);font-weight:500}
-.hero .big{font-family:Sora,Inter,sans-serif;font-size:clamp(38px,6vw,56px);font-weight:700;line-height:1.05;margin:4px 0 2px;letter-spacing:-.02em}
-.hero .sub{color:var(--mute);font-size:14.5px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
-.kpi{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px}
-.kpi .t{font-size:13px;color:var(--mute)}
-.kpi .v{font-weight:700;font-size:clamp(17px,2.4vw,21px);margin-top:2px}
-@media(max-width:420px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi:last-child{grid-column:1/-1}}
-.split{margin-top:16px}
-.split .t{font-size:13.5px;color:var(--mute);margin-bottom:6px}
-.stackbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--line)}
-.stackbar div{height:100%;transition:width .25s}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13.5px;color:var(--mute)}
-.legend b{color:var(--ink);font-weight:600}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#results{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 2px 2px}
+@media(max-width:920px){#results{position:static;max-height:none;overflow:visible;scroll-margin-top:12px}}
+.hero{border-radius:18px;padding:20px 20px 18px;margin-bottom:16px;background:var(--keep-soft);border:1px solid color-mix(in srgb,var(--keep) 28%,transparent);transition:background .25s,border-color .25s}
+.hero.neg{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 28%,transparent)}
+.hero .k{font-size:14px;font-weight:500;color:var(--mute)}
+.hero .big{font:800 clamp(40px,6vw,58px)/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;margin:4px 0;color:var(--keep);font-variant-numeric:tabular-nums}
+.hero.neg .big{color:var(--bad)}
+.hero .sub{color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.kpi{background:var(--card);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.kpi .t{font-size:12.5px;color:var(--mute)}
+.kpi .v{font:700 clamp(16px,2.2vw,20px)/1.25 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+@media(max-width:400px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi:last-child{grid-column:1/-1}}
+.flow{margin-top:16px;display:grid;gap:12px}
+.flow .t{font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line);gap:2px}
+.bar div{height:100%;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-size:13px;color:var(--mute)}
+.lg b{color:var(--ink);font-weight:600}
+.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:16px}
+.card h3{font-size:16px;font-weight:700}
+.card .intro{color:var(--mute);font-size:13.5px;margin:3px 0 10px}
+#chart{width:100%;height:240px;display:block}
+#chart text{font:12px Inter,sans-serif;fill:var(--faint)}
+.fees{list-style:none;margin:0;padding:0}
+.fees li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:14px;color:var(--mute);border-top:1px dashed var(--line)}
+.fees li:first-child{border-top:0}
+.fees li span:last-child{font-variant-numeric:tabular-nums}
+.fees li.on{color:var(--ink);font-weight:600}
+.fees li.on span:first-child::after{content:"applies";margin-left:8px;font-size:11px;font-weight:600;color:var(--fee);background:color-mix(in srgb,var(--fee) 14%,transparent);border-radius:6px;padding:2px 6px;vertical-align:1px}
+.fees li.tot{border-top:1px solid var(--line2);color:var(--ink);font-weight:700;font-size:15.5px;padding-top:10px}
+.note2{font-size:13px;color:var(--mute);margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--fee) 9%,transparent)}
+.note2 b{color:var(--ink)}
+.lock{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--faint);margin-top:10px}
+.lock svg{width:13px;height:13px;flex:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;text-align:right;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{border-top:0;color:var(--faint);font-weight:500;font-size:12.5px}
+td{font-variant-numeric:tabular-nums}
+td:nth-child(2){color:var(--mute)}
+tr.tot td{font-weight:700;color:var(--ink);border-top:1px solid var(--line2)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px 0;border-top:1px solid var(--line)}.stack td{border:0;padding:1px 0}.stack td:nth-child(2){grid-column:1/-1;grid-row:2;font-size:12.5px;text-align:left}.stack tr.tot{border-top:1px solid var(--line2)}.stack tbody tr:first-child{border-top:0}}
 </style>
-<aside id="results" aria-label="Results" aria-live="polite">
-  <div class="hero" id="hero">
+<aside id="results" aria-label="Results">
+  <div class="hero" id="hero" aria-live="polite">
     <div class="k">You keep each month</div>
-    <div class="big num" id="keep">₹0</div>
-    <div class="sub" id="keepSub"></div>
+    <div class="big" id="keep">₹0</div>
+    <div class="sub num" id="keepSub"></div>
     <div class="kpis">
-      <div class="kpi"><div class="t">App revenue</div><div class="v num" id="kRev"></div></div>
-      <div class="kpi"><div class="t">NMM fee</div><div class="v num" id="kFee"></div></div>
-      <div class="kpi"><div class="t">Break-even at</div><div class="v num" id="kBe"></div></div>
+      <div class="kpi"><div class="t">App revenue</div><div class="v" id="kRev"></div></div>
+      <div class="kpi"><div class="t">NMM fee</div><div class="v" id="kFee"></div></div>
+      <div class="kpi"><div class="t">Break-even</div><div class="v" id="kBe"></div></div>
     </div>
-    <div class="split">
-      <div class="t">Where your revenue comes from</div>
-      <div class="stackbar" id="srcBar"></div>
-      <div class="legend" id="srcLeg"></div>
-    </div>
-    <div class="split">
-      <div class="t">Where it goes</div>
-      <div class="stackbar" id="splitBar"></div>
-      <div class="legend" id="splitLeg"></div>
+    <div class="flow">
+      <div><div class="t">Revenue comes from</div><div class="bar" id="srcBar"></div><div class="lg num" id="srcLeg"></div></div>
+      <div><div class="t">Revenue goes to</div><div class="bar" id="splitBar"></div><div class="lg num" id="splitLeg"></div></div>
     </div>
   </div>
 
-<style>
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
-.panel h3{font-size:17px;margin-bottom:4px}
-.panel .intro{color:var(--mute);font-size:14px;margin:0 0 10px}
-#chart{width:100%;height:250px;display:block}
-#chart text{font:12.5px Inter,sans-serif;fill:var(--mute)}
-.feeList{list-style:none;margin:0;padding:0}
-.feeList li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
-.feeList li:first-child{border-top:0}
-.feeList li span:first-child{color:var(--mute)}
-.feeList li.on span{color:var(--ink);font-weight:700}
-.feeList li.tot{border-top:2px solid var(--fee);font-weight:700;font-size:16.5px}
-.feeList li.tot span{color:var(--ink)}
-.badge{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(165,150,255,.14);color:#d9d2ff;font-size:14px}
-.lock{font-size:13px;color:var(--mute);margin-top:10px}
-table{width:100%;border-collapse:collapse;font-size:14.5px}
-th,td{padding:9px 6px;text-align:right;border-top:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-thead th{border-top:0;color:var(--mute);font-weight:500;font-size:13px}
-tr.tot td{font-weight:700;border-top:2px solid var(--line)}
-@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mute);font-weight:400}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{display:none}.stack tr.tot td{border:0}.stack tr.tot{border-top:2px solid var(--line)}}
-</style>
-  <div class="panel">
+  <div class="card">
     <h3>Profit as your audience grows</h3>
-    <p class="intro">Your settings above, at every audience size. The dot is you.</p>
+    <p class="intro">Your settings at every audience size. The dot is you.</p>
     <svg id="chart" role="img" aria-label="Monthly profit by number of viewers"></svg>
   </div>
 
-  <div class="panel">
+  <div class="card">
     <h3>What NMM Softwares charges</h3>
-    <p class="intro">Set by your viewers and storage. You pay the standard rate, never more than 40% of your revenue, and never less than the minimum service fee.</p>
-    <ul class="feeList num" id="feeList"></ul>
-    <div class="badge" id="feeBadge"></div>
-    <div class="lock">These charges are fixed by our pricing and can't be edited here. Streaming bandwidth is always included.</div>
+    <p class="intro">The standard rate, never more than 40% of your revenue, and never less than the minimum service fee.</p>
+    <ul class="fees" id="feeList"></ul>
+    <div class="note2" id="feeBadge"></div>
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Set by our pricing from your viewers and storage. Streaming bandwidth is always included.</div>
   </div>
 
-  <div class="panel">
+  <div class="card">
     <h3>Monthly breakdown</h3>
     <p class="intro">What each source earns after GST and store fees.</p>
-    <div class="scroll"><table class="stack num" id="tbl"></table></div>
+    <table class="stack" id="tbl"></table>
   </div>
 </aside>
 </main>
 
 <style>
-footer{border-top:1px solid var(--line);padding:22px max(4vw,16px) 110px;color:var(--mute);font-size:14px}
-footer .in{max-width:1240px;margin:0 auto}
-footer details{margin-bottom:14px}
+.plansh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 0 10px;border-top:1px solid var(--line)}
+.plansh b{font-size:14.5px}
+.plansh span{font-size:12.5px;color:var(--faint)}
+.plan{border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;margin:0 0 10px;background:var(--card);transition:border-color .15s,box-shadow .15s}
+.plan:focus-within{border-color:var(--line2);box-shadow:var(--shadow)}
+.ph{display:flex;align-items:center;gap:8px}
+.pname{flex:1;width:100%;border:0;background:none;font:700 16px/1.3 "Inter Tight",Inter,sans-serif;padding:6px 8px;margin-left:-8px;border-radius:8px;min-height:40px}
+.pname:hover,.pname:focus{background:var(--card2);outline:0}
+.price{display:inline-flex;align-items:baseline;gap:2px;background:var(--card2);border-radius:9px;padding:7px 10px;font:700 16px "Inter Tight",Inter,sans-serif;flex:none;border:1px solid transparent}
+.price:focus-within{border-color:var(--line2)}
+.price input{width:3.4ch;border:0;background:none;font:inherit;text-align:right;padding:0;-moz-appearance:textfield;appearance:textfield}
+.price input::-webkit-outer-spin-button,.price input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.price input:focus{outline:0}
+.price small{font:500 12.5px Inter,sans-serif;color:var(--mute);margin-left:3px}
+.x{flex:none;width:36px;height:36px;border-radius:9px;border:0;background:none;color:var(--faint);display:grid;place-items:center}
+.x:hover{background:var(--card2);color:var(--bad)}
+.x svg{width:16px;height:16px}
+.qs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0 4px}
+.qs button{min-height:34px;border-radius:8px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600;color:var(--mute);transition:all .15s;padding:0}
+.qs button:hover{color:var(--ink);border-color:var(--line2)}
+.qs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.pf{display:flex;align-items:center;gap:16px;margin-top:2px}
+.pf .shr{flex:1;display:flex;align-items:center;gap:10px}
+.pf .shr span{font-size:13px;color:var(--mute);margin-right:2px}
+.pf .shr input[type=range]{margin:0}
+.pf output{font:600 14px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:3.4ch;text-align:right}
+.addp{width:100%;min-height:44px;border-radius:12px;border:1.5px dashed var(--line2);background:none;color:var(--mute);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;transition:color .15s,border-color .15s}
+.addp:hover{color:var(--ink);border-color:var(--faint)}
+.addp svg{width:16px;height:16px}
+.mixh{padding:14px 0 8px;border-top:1px solid var(--line)}
+.mixh b{font-size:14.5px}
+.mixh p{margin:2px 0 10px;font-size:12.5px;color:var(--faint)}
+.mx{display:grid;grid-template-columns:80px minmax(0,1fr) auto;align-items:center;gap:12px;padding:2px 0}
+.mx .q{font-weight:600;font-size:14px;display:flex;flex-direction:column;line-height:1.2}
+.mx .q small{font-weight:400;font-size:11.5px;color:var(--faint)}
+.mx input[type=range]{margin:0}
+.mx .pill input{width:3.2ch}
+@media(max-width:420px){.pf{flex-wrap:wrap;gap:0 12px}.pf .shr{flex-basis:100%}.mx{grid-template-columns:72px minmax(0,1fr) auto;gap:10px}}
+</style>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}
+footer .in{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 110px}
 footer summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
-footer ul{margin:6px 0 0;padding-left:20px}
-@media(min-width:901px){footer{padding-bottom:28px}}
-.mbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));background:rgba(20,15,26,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+footer ul{margin:4px 0 14px;padding-left:20px}
+footer li{margin-bottom:4px}
+@media(min-width:921px){footer .in{padding-bottom:28px}}
+.mbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:12px;padding:10px 10px 10px 16px;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(20,10,30,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .mbar .m1{flex:1}
-.mbar .m1 .t{font-size:12.5px;color:var(--mute)}
-.mbar .m1 .v{font-family:Sora,Inter,sans-serif;font-weight:700;font-size:22px;line-height:1.1}
-.mbar .m2{font-size:12.5px;color:var(--mute);text-align:right}
-.mbar .m2 b{display:block;color:var(--ink);font-size:15px}
-.mbar button{min-height:44px;border-radius:12px;border:0;background:var(--ink);color:#140f1a;font-weight:700;padding:0 14px;cursor:pointer}
-@media(max-width:900px){.mbar{display:flex}}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#140f1a;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;display:none;z-index:6;max-width:90vw}
-dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:min(560px,92vw);width:100%}
-dialog textarea{width:100%;height:220px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 Inter,sans-serif}
-dialog::backdrop{background:rgba(0,0,0,.6)}
+.mbar .t{font-size:11.5px;color:var(--mute)}
+.mbar .v{font:800 21px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.mbar .m2{text-align:right}
+.mbar .m2 .v{font-size:15px;font-weight:700}
+.mbar button{min-height:42px;border-radius:11px;border:0;background:var(--ink);color:var(--card);font-weight:600;padding:0 14px}
+@media(max-width:920px){.mbar{display:flex}}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-160%);visibility:hidden;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:6;transition:transform .25s}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:min(560px,92vw);width:100%}
+dialog textarea{width:100%;height:220px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13.5px/1.5 Inter,sans-serif}
+dialog::backdrop{background:rgba(0,0,0,.5)}
 </style>
 <footer>
   <div class="in">
@@ -236,35 +301,46 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <ul>
         <li><b>Ad revenue</b> = viewers who see ads × hours watched × ads per hour × share of ad slots filled × (earnings per 1,000 ads ÷ 1,000). Each ad is 30 seconds.</li>
         <li><b>Subscription revenue</b> = subscribers × plan price, minus 18% GST (included in the price), minus the payment fee: 15% through Google Play / App Store, about 2% through your website.</li>
-        <li><b>Storage</b> = library hours × GB per hour for each film's best quality, because every lower quality level is stored too: 720p 2.1 GB/hr, 1080p 4.1, 2K 7.3, 4K 9.5.</li>
-        <li><b>NMM fee</b> = viewer fee (₹3.50 per viewer for the first 10,000, ₹3.00 up to 50,000, ₹2.50 above; at least ₹10,000) + storage fee (1,000 GB included, then ₹4 per GB). Capped at 40% of your revenue, and never below the minimum service fee (₹6,500 up to 3,000 viewers, then rising smoothly to ₹8,500 at 5,000, ₹18,500 at 10,000, ₹33,500 at 25,000, ₹84,500 at 50,000 and ₹1,31,500 at 1,00,000, plus ₹3.50 per GB above 1,000 GB).</li>
+        <li><b>Storage</b> = library hours × GB per hour for each film's best quality, because every lower quality is stored too: 720p 2.1 GB/hr, 1080p 4.1, 2K 7.3, 4K 9.5.</li>
+        <li><b>NMM fee</b> = viewer fee (₹3.50 per viewer for the first 10,000, ₹3.00 up to 50,000, ₹2.50 above; at least ₹10,000) + storage fee (1,000 GB included, then ₹4 per GB). Never more than 40% of your revenue, and never below the minimum service fee: ₹6,500 up to 3,000 viewers, rising smoothly to ₹8,500 at 5,000, ₹18,500 at 10,000, ₹33,500 at 25,000, ₹84,500 at 50,000 and ₹1,31,500 at 1,00,000, plus ₹3.50 per GB above 1,000 GB.</li>
         <li><b>You keep</b> = revenue − NMM fee. It doesn't include your content, marketing, developer accounts or tax.</li>
         <li>These are estimates. Ad earnings vary the most; your real rate is known after the first few months.</li>
       </ul>
     </details>
-    <div>NMM Softwares · Phone / WhatsApp: +91 63801 48971 · Free consultation, easy EMI options for the app build.</div>
+    <div>NMM Softwares · Phone / WhatsApp: +91 63801 48971 · Free consultation · Easy EMI options for the app build</div>
   </div>
 </footer>
 
-<div class="mbar" id="mbar" aria-hidden="true">
-  <div class="m1"><div class="t">You keep / month</div><div class="v num" id="mKeep">₹0</div></div>
-  <div class="m2">NMM fee<b class="num" id="mFee">₹0</b></div>
-  <button id="mGo">Details</button>
+<div class="mbar" id="mbar">
+  <div class="m1"><div class="t">You keep / month</div><div class="v" id="mKeep">₹0</div></div>
+  <div class="m2"><div class="t">NMM fee</div><div class="v" id="mFee">₹0</div></div>
+  <button id="mGo">Results</button>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<dialog id="dlg"><p style="margin-top:0">Copy this summary:</p><textarea id="dlgText" readonly></textarea><p style="text-align:right;margin-bottom:0"><button class="chip" id="dlgClose">Close</button></p></dialog>
+<dialog id="dlg"><p style="margin-top:0;font-weight:600">Copy this summary</p><textarea id="dlgText" readonly></textarea><p style="text-align:right;margin-bottom:0"><button class="ib" id="dlgClose">Close</button></p></dialog>
 
 <script>
 {
 const $ = s => document.querySelector(s);
 const inr = v => (v < 0 ? '−' : '') + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
-const short = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; if (a >= 1e7) return s + '₹' + (a / 1e7).toFixed(2) + ' Cr'; if (a >= 1e5) return s + '₹' + (a / 1e5).toFixed(a >= 1e6 ? 1 : 2) + ' L'; return inr(v); };
-const n0 = v => Math.round(v).toLocaleString('en-IN');
+const short = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; if (a >= 1e7) return s + '₹' + +(a / 1e7).toFixed(2) + ' Cr'; if (a >= 1e5) return s + '₹' + +(a / 1e5).toFixed(2) + ' L'; return inr(v); };
 const axisFmt = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; if (a >= 1e5) return s + '₹' + +(a / 1e5).toFixed(1) + 'L'; if (a >= 1000) return s + '₹' + +(a / 1000).toFixed(0) + 'k'; return s + '₹' + a; };
+const n0 = v => Math.round(v).toLocaleString('en-IN');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* theme */
+const applyTheme = t => {
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'));
+};
+let theme = 'auto'; try { theme = localStorage.getItem('nmm-theme') || 'auto'; } catch (e) {}
+applyTheme(theme);
+document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => { theme = b.dataset.t; try { localStorage.setItem('nmm-theme', theme); } catch (e) {} applyTheme(theme); }));
 
 const GBH = { '720p': 2.09, '1080p': 4.12, '2K': 7.27, '4K': 9.52 };
 const QUAL = ['720p', '1080p', '2K', '4K'];
-const QCOL = { '720p': '#7fc8f8', '1080p': '#a596ff', '2K': '#ff9ecb', '4K': '#ffc857' };
+const QCOL = { '720p': '#38a3e8', '1080p': 'var(--fee)', '2K': '#e0569a', '4K': 'var(--subs)' };
 const MIN_TABLE = [[3000, 6500], [5000, 8500], [10000, 18500], [25000, 33500], [50000, 84500], [100000, 131500]];
 const SLABS = [[10000, 3.5], [50000, 3.0], [Infinity, 2.5]];
 const PRESETS = {
@@ -289,28 +365,19 @@ const hist = [];
 
 /* ---------- model ---------- */
 function storageGB(st) {
-  const tot = QUAL.reduce((a, q) => a + (+st.mix[q] || 0), 0) || 1;
+  const tot = QUAL.reduce((a, q) => a + (+st.mix[q] || 0), 0);
   const gbh = tot === 0 ? GBH['1080p'] : QUAL.reduce((a, q) => a + (st.mix[q] || 0) / tot * GBH[q], 0);
   return st.libHours * gbh;
 }
-function viewerFee(u) {
-  let f = 0, prev = 0;
-  for (const [lim, r] of SLABS) { f += Math.max(0, Math.min(u, lim) - prev) * r; prev = lim; }
-  return Math.max(10000, Math.round(f));
-}
+function viewerFee(u) { let f = 0, prev = 0; for (const [lim, r] of SLABS) { f += Math.max(0, Math.min(u, lim) - prev) * r; prev = lim; } return Math.max(10000, Math.round(f)); }
 function minFee(u, gb) {
   let base = MIN_TABLE[0][1];
-  for (let i = 1; i < MIN_TABLE.length; i++) {
-    const [u0, f0] = MIN_TABLE[i - 1], [u1, f1] = MIN_TABLE[i];
-    if (u > u0) base = f0 + (Math.min(u, u1) - u0) / (u1 - u0) * (f1 - f0);
-  }
+  for (let i = 1; i < MIN_TABLE.length; i++) { const [u0, f0] = MIN_TABLE[i - 1], [u1, f1] = MIN_TABLE[i]; if (u > u0) base = f0 + (Math.min(u, u1) - u0) / (u1 - u0) * (f1 - f0); }
   return Math.round(base + Math.max(0, gb - 1000) * 3.5);
 }
 function compute(st, uOverride) {
-  const u = uOverride ?? st.users;
-  const gb = storageGB(st);
-  const paid = st.subsOn ? u * st.subPct / 100 : 0;
-  const free = u - paid;
+  const u = uOverride ?? st.users, gb = storageGB(st);
+  const paid = st.subsOn ? u * st.subPct / 100 : 0, free = u - paid;
   const feeRate = (st.store / 100) * 0.15 + (1 - st.store / 100) * 0.02;
   const shareSum = st.tiers.reduce((a, t) => a + (+t.share || 0), 0) || 1;
   let adHours = st.adsOn ? free * st.hours : 0, subNet = 0;
@@ -335,134 +402,115 @@ function breakEven(st) {
   if (compute(st, 100).keep >= 0) return 100;
   let lo = 100, hi = 100000;
   if (compute(st, hi).keep < 0) return null;
-  for (let i = 0; i < 40; i++) { const m = Math.round((lo + hi) / 2); if (compute(st, m).keep >= 0) hi = m; else lo = m; if (hi - lo <= 10) break; }
+  while (hi - lo > 10) { const m = Math.round((lo + hi) / 2); if (compute(st, m).keep >= 0) hi = m; else lo = m; }
   return hi;
 }
 
-/* ---------- controls ---------- */
+/* ---------- sliders ---------- */
 const logPos = (v, a, b) => Math.round(Math.log(v / a) / Math.log(b / a) * 1000);
 const logVal = (p, a, b) => a * Math.pow(b / a, p / 1000);
 const nice = v => v < 1000 ? Math.round(v / 10) * 10 : v < 10000 ? Math.round(v / 100) * 100 : Math.round(v / 1000) * 1000;
-
 const SL = {
   aud: [
-    { k: 'users', label: 'Monthly active viewers', min: 100, max: 100000, log: true, unit: 'viewers', help: 'People who open the app at least once a month.' },
-    { k: 'hours', label: 'Hours watched per viewer', min: 1, max: 40, step: 1, unit: 'hrs / month', help: 'About 10 hours means two or three films a month.' }
+    { k: 'users', label: 'Monthly active viewers', min: 100, max: 100000, log: true, unit: 'viewers', w: 1, help: 'People who open the app at least once a month' },
+    { k: 'hours', label: 'Hours watched per viewer', min: 1, max: 40, step: 1, unit: 'hrs/mo', help: 'About 10 hours is two or three films a month' }
   ],
   ads: [
-    { k: 'interval', label: 'Ad break every', min: 5, max: 30, step: 1, unit: 'minutes', help: 'How often a break interrupts the film.' },
-    { k: 'perBreak', label: 'Ads per break', min: 1, max: 4, step: 1, unit: '× 30-sec ads', help: '2 ads = a 1-minute break.' },
-    { k: 'ecpm', label: 'Earnings per 1,000 ads', min: 20, max: 400, step: 5, unit: '₹ (eCPM)', help: 'What advertisers pay you per 1,000 ads. New apps usually earn ₹50–150.' },
-    { k: 'fill', label: 'Ad slots filled', min: 20, max: 100, step: 5, unit: '%', help: 'Not every break finds an advertiser.' }
+    { k: 'interval', label: 'Ad break every', min: 5, max: 30, step: 1, unit: 'min', help: 'How often a break interrupts the film' },
+    { k: 'perBreak', label: 'Ads per break', min: 1, max: 4, step: 1, unit: '× 30 s', help: 'Two ads make a 1-minute break' },
+    { k: 'ecpm', label: 'Earnings per 1,000 ads', min: 20, max: 400, step: 5, unit: '₹', help: 'New apps usually earn ₹50–150 (eCPM)' },
+    { k: 'fill', label: 'Ad slots filled', min: 20, max: 100, step: 5, unit: '%', help: 'Not every break finds an advertiser' }
   ],
   subs: [
-    { k: 'subPct', label: 'Viewers who subscribe', min: 0, max: 40, step: 0.5, unit: '% of viewers', help: 'New apps commonly convert 2–10% of viewers.' },
-    { k: 'store', label: 'Paying through app stores', min: 0, max: 100, step: 5, unit: '%', help: 'Stores take 15%; your website about 2%. The rest pay on your website.' }
+    { k: 'subPct', label: 'Viewers who subscribe', min: 0, max: 40, step: 0.5, unit: '%', help: 'New apps commonly convert 2–10% of viewers' },
+    { k: 'store', label: 'Paying through app stores', min: 0, max: 100, step: 5, unit: '%', help: 'Stores keep 15%; your website about 2%' }
   ],
   lib: [
-    { k: 'libHours', label: 'Total hours of content', min: 10, max: 3000, log: true, unit: 'hours', help: 'A 2-hour film counts as 2 hours.' }
+    { k: 'libHours', label: 'Total hours of content', min: 10, max: 3000, log: true, unit: 'hours', w: 1, help: 'A 2-hour film counts as 2 hours' }
   ]
 };
-
-function sliderHTML(d) {
+const paint = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+function ctlHTML(d) {
   const pos = d.log ? logPos(S[d.k], d.min, d.max) : S[d.k];
-  const rmin = d.log ? 0 : d.min, rmax = d.log ? 1000 : d.max, step = d.log ? 1 : d.step;
-  return `<div class="row"><div class="rl"><label for="r-${d.k}">${d.label}</label><span class="val"><input id="n-${d.k}" type="number" inputmode="decimal" min="${d.min}" max="${d.max}" step="${d.step || 1}" value="${S[d.k]}" aria-label="${d.label}"><span>${d.unit}</span></span></div>
-  <input type="range" id="r-${d.k}" min="${rmin}" max="${rmax}" step="${step}" value="${pos}" aria-label="${d.label}">
-  <div class="help">${d.help}</div></div>`;
+  const pre = d.unit === '₹' ? '<span class="u">₹</span>' : '', post = d.unit !== '₹' ? `<span class="u">${d.unit}</span>` : '';
+  return `<div class="ctl"><div class="ctl-h"><label for="r-${d.k}">${d.label}</label><span class="pill${d.w ? ' w' : ''}">${pre}<input id="n-${d.k}" type="number" inputmode="decimal" min="${d.min}" max="${d.max}" step="${d.step || 1}" value="${S[d.k]}" aria-label="${d.label} value">${post}</span></div>
+  <input type="range" id="r-${d.k}" min="${d.log ? 0 : d.min}" max="${d.log ? 1000 : d.max}" step="${d.log ? 1 : d.step}" value="${pos}">
+  <p class="hint">${d.help}</p></div>`;
 }
-function paintRange(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
 function buildSliders() {
-  for (const g of Object.keys(SL)) $('#' + g).innerHTML = SL[g].map(sliderHTML).join('');
+  for (const g of Object.keys(SL)) $('#' + g).innerHTML = SL[g].map(ctlHTML).join('');
   for (const g of Object.keys(SL)) for (const d of SL[g]) {
     const r = $('#r-' + d.k), n = $('#n-' + d.k);
-    paintRange(r);
-    r.addEventListener('input', () => {
-      let v = d.log ? nice(logVal(+r.value, d.min, d.max)) : +r.value;
-      S[d.k] = v; n.value = v; paintRange(r); changed();
-    });
-    n.addEventListener('change', () => {
-      let v = Math.min(d.max, Math.max(d.min, +n.value || d.min));
-      S[d.k] = v; n.value = v; r.value = d.log ? logPos(v, d.min, d.max) : v; paintRange(r); changed();
-    });
+    paint(r);
+    r.addEventListener('input', () => { const v = d.log ? nice(logVal(+r.value, d.min, d.max)) : +r.value; S[d.k] = v; n.value = v; paint(r); changed(); });
+    n.addEventListener('change', () => { const v = Math.min(d.max, Math.max(d.min, +n.value || d.min)); S[d.k] = v; n.value = v; r.value = d.log ? logPos(v, d.min, d.max) : v; paint(r); changed(); });
   }
 }
 function syncSliders() {
-  for (const g of Object.keys(SL)) for (const d of SL[g]) {
-    const r = $('#r-' + d.k), n = $('#n-' + d.k);
-    n.value = S[d.k]; r.value = d.log ? logPos(S[d.k], d.min, d.max) : S[d.k]; paintRange(r);
-  }
+  for (const g of Object.keys(SL)) for (const d of SL[g]) { const r = $('#r-' + d.k); $('#n-' + d.k).value = S[d.k]; r.value = d.log ? logPos(S[d.k], d.min, d.max) : S[d.k]; paint(r); }
   $('#adsOn').checked = S.adsOn; $('#subsOn').checked = S.subsOn;
 }
 
-/* tiers */
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function tiersHTML() {
-  const sum = S.tiers.reduce((a, t) => a + (+t.share || 0), 0);
-  return `<style>
-.tier{background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1fr);gap:10px}
-.tier label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}
-.tier label.sw{display:inline-flex;font-size:14px;margin:0;color:var(--ink)}
-.tier input,.tier select{width:100%;height:42px;border-radius:9px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
-.tier .t2{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
-.tier .t2 .sh{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
-.tier .t2 .sh input{width:5em}
-.tier .rm{margin-left:auto;min-height:44px;background:none;border:1px solid var(--line);border-radius:10px;padding:0 12px;color:var(--mute);cursor:pointer}
-.addt{min-height:44px;border-radius:10px;border:1px dashed var(--line);background:none;width:100%;cursor:pointer;color:var(--ink);font-weight:600}
-@media(max-width:480px){.tier{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tier .nm{grid-column:1/-1}}
-</style>
-<div class="rl" style="margin-bottom:8px"><label>Your plans</label><span class="small">${S.tiers.length} of 4</span></div>
-${S.tiers.map((t, i) => `<div class="tier" data-i="${i}">
- <div class="nm"><label for="tn${i}">Plan name</label><input id="tn${i}" data-f="name" value="${esc(t.name)}" maxlength="20"></div>
- <div><label for="tp${i}">Price ₹ / month</label><input id="tp${i}" data-f="price" type="number" inputmode="numeric" min="0" max="999" value="${t.price}"></div>
- <div><label for="tq${i}">Best quality</label><select id="tq${i}" data-f="q">${['480p', ...QUAL].map(q => `<option ${q === t.q ? 'selected' : ''}>${q}</option>`).join('')}</select></div>
- <div class="t2">
-  <label class="sw"><input type="checkbox" data-f="ads" ${t.ads ? 'checked' : ''}><i></i><span>Shows ads</span></label>
-  <div class="sh"><label for="ts${i}" style="margin:0;font-size:13.5px">Share of subscribers</label><input id="ts${i}" data-f="share" type="number" inputmode="numeric" min="0" max="100" value="${t.share}"><span class="small">%</span></div>
-  ${S.tiers.length > 1 ? `<button class="rm" data-rm="${i}" aria-label="Remove ${esc(t.name)} plan">Remove</button>` : ''}
- </div></div>`).join('')}
-${Math.round(sum) !== 100 ? `<p class="note">Plan shares add up to <b>${Math.round(sum)}%</b>. We scale them to 100% in the results.</p>` : ''}
-${S.tiers.length < 4 ? `<button class="addt" id="addTier">+ Add a plan</button>` : ''}`;
-}
+/* ---------- plans ---------- */
+const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function normShares() { const sum = S.tiers.reduce((a, t) => a + (+t.share || 0), 0) || 1; let acc = 0; S.tiers.forEach((t, j) => { t.share = j === S.tiers.length - 1 ? Math.max(0, 100 - acc) : Math.round(t.share / sum * 100); acc += t.share; }); }
 function buildTiers() {
-  const box = $('#tierBox');
-  box.innerHTML = tiersHTML();
-  box.querySelectorAll('.tier').forEach(el => {
+  normShares();
+  $('#tierBox').innerHTML = `<div class="plansh"><b>Your plans</b><span>${S.tiers.length} of 4 · shares always add up to 100%</span></div>` +
+    S.tiers.map((t, i) => `<div class="plan" data-i="${i}">
+      <div class="ph"><input class="pname" value="${esc(t.name)}" maxlength="18" aria-label="Plan name">
+      <label class="price">₹<input data-f="price" type="number" inputmode="numeric" min="0" max="999" value="${t.price}" aria-label="${esc(t.name)} price per month"><small>/mo</small></label>
+      ${S.tiers.length > 1 ? `<button class="x" data-rm="${i}" aria-label="Remove ${esc(t.name)} plan">${X_ICON}</button>` : ''}</div>
+      <div class="qs" role="group" aria-label="${esc(t.name)} best quality">${['480p', ...QUAL].map(q => `<button data-q="${q}" aria-pressed="${q === t.q}">${q}</button>`).join('')}</div>
+      <div class="pf"><label class="sw" style="--c:var(--ads)"><input type="checkbox" data-f="ads" ${t.ads ? 'checked' : ''}><i></i>With ads</label>
+      <div class="shr"><span>Share</span><input type="range" data-f="share" min="0" max="100" step="1" value="${t.share}" style="--c:var(--subs)" aria-label="${esc(t.name)} share of subscribers"><output class="sh">${t.share}%</output></div></div>
+    </div>`).join('') +
+    (S.tiers.length < 4 ? `<button class="addp" id="addTier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a plan</button>` : '');
+  document.querySelectorAll('#tierBox .plan').forEach(el => {
     const i = +el.dataset.i;
-    el.querySelectorAll('[data-f]').forEach(inp => {
-      const ev = inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input';
-      inp.addEventListener(ev, () => {
-        const f = inp.dataset.f;
-        let v = inp.type === 'checkbox' ? inp.checked : inp.value;
-        if (f === 'price' || f === 'share') v = Math.max(0, Math.min(f === 'price' ? 999 : 100, +v || 0));
-        S.tiers[i][f] = v; changed(f === 'share');
-      });
-    });
+    el.querySelectorAll('input[type=range]').forEach(paint);
+    el.querySelector('.pname').addEventListener('input', e => { S.tiers[i].name = e.target.value; changed(); });
+    el.querySelector('[data-f=price]').addEventListener('input', e => { S.tiers[i].price = Math.max(0, Math.min(999, +e.target.value || 0)); changed(); });
+    el.querySelector('[data-f=ads]').addEventListener('change', e => { S.tiers[i].ads = e.target.checked; changed(); });
+    el.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { S.tiers[i].q = b.dataset.q; el.querySelectorAll('[data-q]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); changed(); }));
+    const rg = el.querySelector('[data-f=share]');
+    rg.addEventListener('input', () => { setShare(i, +rg.value); changed(); });
   });
-  box.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { S.tiers.splice(+b.dataset.rm, 1); buildTiers(); changed(); }));
+  document.querySelectorAll('#tierBox [data-rm]').forEach(b => b.addEventListener('click', () => { S.tiers.splice(+b.dataset.rm, 1); buildTiers(); changed(); }));
   const add = $('#addTier');
-  if (add) add.addEventListener('click', () => { const sum = S.tiers.reduce((x, t) => x + (+t.share || 0), 0) || 1; S.tiers.forEach(t => t.share = Math.round(t.share / sum * 85)); const names = ['Ultra', 'Family', 'Annual', 'Plus']; const nm = names.find(x => !S.tiers.some(t => t.name === x)) || 'New plan'; S.tiers.push({ name: nm, price: 99, q: '4K', ads: false, share: 100 - S.tiers.reduce((x, t) => x + t.share, 0) }); buildTiers(); changed(); });
+  if (add) add.addEventListener('click', () => {
+    const names = ['Ultra', 'Family', 'Annual', 'Plus'];
+    const nm = names.find(x => !S.tiers.some(t => t.name === x)) || 'New plan';
+    S.tiers.forEach(t => t.share = t.share * 0.85);
+    S.tiers.push({ name: nm, price: 99, q: '4K', ads: false, share: 15 });
+    buildTiers(); changed();
+  });
+}
+function setShare(i, v) {
+  if (S.tiers.length === 1) S.tiers[0].share = 100;
+  else {
+    const others = S.tiers.filter((_, j) => j !== i), rest = 100 - v, osum = others.reduce((a, t) => a + t.share, 0);
+    S.tiers[i].share = v;
+    let acc = 0; others.forEach((t, j) => { t.share = j === others.length - 1 ? rest - acc : (osum ? Math.round(t.share / osum * rest) : Math.round(rest / others.length)); acc += t.share; });
+  }
+  document.querySelectorAll('#tierBox .plan').forEach((el, j) => { const rg = el.querySelector('[data-f=share]'); if (j !== i) rg.value = S.tiers[j].share; paint(rg); el.querySelector('.sh').textContent = S.tiers[j].share + '%'; });
 }
 
-/* quality mix */
+/* ---------- quality mix ---------- */
 function buildMix() {
-  const box = $('#mixBox');
-  box.innerHTML = `<div class="rl"><label>Best quality of your films</label><span class="small">share of library hours</span></div>
-  <div class="stackbar" id="mixBar" style="margin:10px 0 4px"></div>
-  ${QUAL.map(q => `<div class="rl" style="margin-top:10px"><label for="m-${q}" style="font-weight:500"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${QCOL[q]};margin-right:8px"></i>Up to ${q} <span class="small">· ${GBH[q]} GB/hr</span></label><span class="val"><input id="mn-${q}" type="number" inputmode="numeric" min="0" max="100" value="${S.mix[q]}" aria-label="Percent of library up to ${q}"><span>%</span></span></div>
-  <input type="range" id="m-${q}" min="0" max="100" step="5" value="${S.mix[q]}" style="--c:${QCOL[q]}" aria-label="Percent of library up to ${q}">`).join('')}
-  <p class="note" id="mixNote"></p>`;
+  $('#mixBox').innerHTML = `<div class="mixh"><b>Best quality of your films</b><p>Share of library hours available up to each quality · higher quality needs more storage</p><div class="bar" id="mixBar"></div></div>` +
+    QUAL.map(q => `<div class="mx"><span class="q">${q}<small>${GBH[q]} GB/hr</small></span><input type="range" id="m-${q}" min="0" max="100" step="5" value="${S.mix[q]}" style="--c:${QCOL[q]}" aria-label="Percent of library up to ${q}"><span class="pill"><input id="mn-${q}" type="number" inputmode="numeric" min="0" max="100" value="${S.mix[q]}" aria-label="Percent up to ${q} value"><span class="u">%</span></span></div>`).join('') +
+    `<div class="callout num" id="mixNote" style="margin-top:10px"></div>`;
   QUAL.forEach(q => {
     const r = $('#m-' + q), n = $('#mn-' + q);
-    paintRange(r);
+    paint(r);
     const set = v => {
       v = Math.max(0, Math.min(100, Math.round(v)));
-      const others = QUAL.filter(x => x !== q), rest = 100 - v;
-      const osum = others.reduce((a, x) => a + S.mix[x], 0);
+      const others = QUAL.filter(x => x !== q), rest = 100 - v, osum = others.reduce((a, x) => a + S.mix[x], 0);
       S.mix[q] = v;
       if (osum > 0) { let acc = 0; others.forEach((x, j) => { const nv = j === others.length - 1 ? rest - acc : Math.round(S.mix[x] / osum * rest); S.mix[x] = Math.max(0, nv); acc += S.mix[x]; }); }
-      else { S.mix[others[0]] = rest; }
-      QUAL.forEach(x => { $('#m-' + x).value = S.mix[x]; $('#mn-' + x).value = S.mix[x]; paintRange($('#m-' + x)); });
+      else S.mix[q === '1080p' ? '720p' : '1080p'] = rest;
+      QUAL.forEach(x => { $('#m-' + x).value = S.mix[x]; $('#mn-' + x).value = S.mix[x]; paint($('#m-' + x)); });
       changed();
     };
     r.addEventListener('input', () => set(+r.value));
@@ -471,143 +519,129 @@ function buildMix() {
 }
 
 /* ---------- render ---------- */
+const shown = {};
+function tween(id, to, fmt) {
+  const el = document.getElementById(id), from = shown[id] ?? to;
+  shown[id] = to;
+  if (reduce || Math.abs(from - to) < 1) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 240;
+  const step = now => { if (shown[id] !== to) return; const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function setBar(el, parts) {
   const tot = parts.reduce((a, p) => a + Math.max(0, p.v), 0) || 1;
-  el.innerHTML = parts.map(p => `<div style="width:${Math.max(0, p.v) / tot * 100}%;background:${p.c}" title="${esc(p.l)}"></div>`).join('');
+  el.innerHTML = parts.filter(p => p.v > 0).map(p => `<div style="width:${p.v / tot * 100}%;background:${p.c}"></div>`).join('');
 }
 function drawChart(R) {
-  const svg = $('#chart');
-  const W = svg.clientWidth || 600, H = 250, L = 62, Rm = 16, T = 18, B = 34;
-  const us = []; for (let i = 0; i <= 60; i++) us.push(100 * Math.pow(1000, i / 60));
+  const svg = $('#chart'), W = svg.clientWidth || 560, H = 240, L = 50, Rm = 12, T = 16, B = 30;
+  const us = []; for (let i = 0; i <= 72; i++) us.push(100 * Math.pow(1000, i / 72));
   const pts = us.map(u => ({ u, k: compute(S, u).keep }));
   const maxK = Math.max(1000, ...pts.map(p => p.k)), minK = Math.min(0, ...pts.map(p => p.k));
-  const pad = (maxK - minK) * 0.08;
-  const y1 = maxK + pad, y0v = minK - (minK < 0 ? pad : 0);
-  const X = u => L + Math.log10(u / 100) / 3 * (W - L - Rm);
-  const Y = v => T + (y1 - v) / (y1 - y0v) * (H - T - B);
-  const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p.u).toFixed(1) + ',' + Y(p.k).toFixed(1)).join('');
+  const span = maxK - minK, y1 = maxK + span * .06, y0v = minK - (minK < 0 ? span * .06 : 0);
+  const X = u => L + Math.log10(u / 100) / 3 * (W - L - Rm), Y = v => T + (y1 - v) / (y1 - y0v) * (H - T - B);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p.u).toFixed(1) + ',' + Y(p.k).toFixed(1)).join('');
   const zy = Y(0);
-  const step = (() => { const raw = (y1 - y0v) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))); const n = raw / mag; return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * mag; })();
+  const area = line + `L${X(100000).toFixed(1)},${zy}L${X(100)},${zy}Z`;
+  const raw = (y1 - y0v) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), nn = raw / mag, step = (nn < 1.5 ? 1 : nn < 3.5 ? 2 : nn < 7.5 ? 5 : 10) * mag;
   let grid = '';
-  for (let v = Math.ceil(y0v / step) * step; v <= y1; v += step) {
-    grid += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#6d5f7a' : '#2f2639'}" stroke-width="${v === 0 ? 1.5 : 1}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${axisFmt(v)}</text>`;
-  }
-  const xt = [100, 1000, 10000, 100000].map(u => `<text x="${X(u)}" y="${H - 12}" text-anchor="${u === 100 ? 'start' : u === 100000 ? 'end' : 'middle'}">${u >= 1000 ? (u / 1000) + 'k' : u}</text>`).join('');
+  for (let v = Math.ceil(y0v / step) * step; v <= y1; v += step) grid += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v) < 1e-6 ? 'var(--line2)' : 'var(--grid)'}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${axisFmt(Math.round(v))}</text>`;
+  const xt = [100, 1000, 10000, 100000].map(u => `<text x="${X(u)}" y="${H - 9}" text-anchor="${u === 100 ? 'start' : u === 100000 ? 'end' : 'middle'}">${u >= 1000 ? (u / 1000) + 'k' : u}${u === 100000 ? ' viewers' : ''}</text>`).join('');
   const be = breakEven(S);
-  const beLine = be && be > 100 ? `<line x1="${X(be)}" x2="${X(be)}" y1="${T}" y2="${H - B}" stroke="#a596ff" stroke-dasharray="4 4"/><text x="${X(be) + 6}" y="${T + 12}" fill="#d9d2ff">break-even ${n0(be)}</text>` : '';
-  const cx = X(R.u), cy = Y(R.keep);
-  const lblRight = cx < W * 0.62;
+  const beL = be && be > 100 ? `<line x1="${X(be)}" x2="${X(be)}" y1="${T}" y2="${H - B}" stroke="var(--fee)" stroke-dasharray="3 4"/><text x="${X(be) + 6}" y="${T + 8}" style="fill:var(--fee);font-weight:600">break-even ${n0(be)}</text>` : '';
+  const cx = X(R.u), cy = Y(R.keep), right = cx < W * .6, col = R.keep >= 0 ? 'var(--keep)' : 'var(--bad)';
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.innerHTML = `<defs><clipPath id="cpPos"><rect x="0" y="0" width="${W}" height="${Math.max(0, zy)}"/></clipPath><clipPath id="cpNeg"><rect x="0" y="${zy}" width="${W}" height="${Math.max(0, H - zy)}"/></clipPath></defs>
-  ${grid}${xt}<text x="${(L + W - Rm) / 2}" y="${H - 12}" text-anchor="middle" opacity="0">.</text>${beLine}
-  <path d="${d}" fill="none" stroke="var(--keep)" stroke-width="3" clip-path="url(#cpPos)"/>
-  <path d="${d}" fill="none" stroke="var(--bad)" stroke-width="3" clip-path="url(#cpNeg)"/>
-  <circle cx="${cx}" cy="${cy}" r="7" fill="${R.keep >= 0 ? 'var(--keep)' : 'var(--bad)'}" stroke="#140f1a" stroke-width="3"/>
-  <text x="${cx + (lblRight ? 12 : -12)}" y="${Math.max(T + 12, cy - 10)}" text-anchor="${lblRight ? 'start' : 'end'}" style="fill:var(--ink);font-weight:600">You: ${short(R.keep)}</text>
-  <text x="${W - Rm}" y="${H - 1}" text-anchor="end" font-size="11">viewers (log scale)</text>`;
+  svg.innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--keep)" stop-opacity=".25"/><stop offset="1" stop-color="var(--keep)" stop-opacity="0"/></linearGradient>
+  <clipPath id="cpP"><rect width="${W}" height="${Math.max(0, zy)}"/></clipPath><clipPath id="cpN"><rect y="${zy}" width="${W}" height="${Math.max(0, H - zy)}"/></clipPath></defs>
+  ${grid}${xt}${beL}
+  <path d="${area}" fill="url(#ga)" clip-path="url(#cpP)"/>
+  <path d="${line}" fill="none" stroke="var(--keep)" stroke-width="2.5" stroke-linejoin="round" clip-path="url(#cpP)"/>
+  <path d="${line}" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-linejoin="round" clip-path="url(#cpN)"/>
+  <circle cx="${cx}" cy="${cy}" r="10" fill="${col}" opacity=".18"/>
+  <circle cx="${cx}" cy="${cy}" r="5" fill="${col}" stroke="var(--card)" stroke-width="2"/>
+  <text x="${cx + (right ? 12 : -12)}" y="${Math.max(T + 26, cy - 12)}" text-anchor="${right ? 'start' : 'end'}" style="fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">You · ${short(R.keep)}</text>`;
 }
+const li = (l, v, on, cls) => `<li class="${on ? 'on' : ''} ${cls || ''}"><span>${l}</span><span>${v}</span></li>`;
 function render() {
-  const R = compute(S);
-  const be = breakEven(S);
-  $('#keep').textContent = inr(R.keep);
+  const R = compute(S), be = breakEven(S);
+  tween('keep', R.keep, inr); tween('kRev', R.rev, inr); tween('kFee', R.fee, inr); tween('mKeep', R.keep, inr); tween('mFee', R.fee, inr);
   $('#hero').classList.toggle('neg', R.keep < 0);
-  $('#keepSub').textContent = R.keep >= 0 ? `${short(R.keep * 12)} a year · ${R.rev > 0 ? Math.round(R.keep / R.rev * 100) : 0}% of your revenue` : `You're ${inr(-R.keep)} short this month. Grow viewers or trim the library.`;
-  $('#kRev').textContent = inr(R.rev);
-  $('#kFee').textContent = inr(R.fee);
-  $('#kBe').textContent = be === null ? 'over 1L' : (be <= 100 ? 'from day one' : n0(be) + ' viewers');
-  $('#mKeep').textContent = inr(R.keep); $('#mFee').textContent = inr(R.fee);
   $('#mKeep').style.color = R.keep < 0 ? 'var(--bad)' : 'var(--keep)';
-  const keepPos = Math.max(0, R.keep);
-  setBar($('#splitBar'), [{ v: R.fee, c: 'var(--fee)', l: 'NMM fee' }, { v: keepPos, c: 'var(--keep)', l: 'You keep' }]);
-  setBar($('#srcBar'), [{ v: R.adRev, c: 'var(--ads)', l: 'Ads' }, { v: R.subNet, c: 'var(--subs)', l: 'Subscriptions' }]);
-  $('#srcLeg').innerHTML = R.rev > 0
-    ? `<span><i style="background:var(--ads)"></i>Ads <b>${inr(R.adRev)}</b> · ${Math.round(R.adRev / R.rev * 100)}%</span><span><i style="background:var(--subs)"></i>Subscriptions <b>${inr(R.subNet)}</b> · ${Math.round(R.subNet / R.rev * 100)}%</span>`
-    : `<span>Turn on ads or subscriptions to earn revenue.</span>`;
-  $('#splitLeg').innerHTML = R.rev > 0
-    ? `<span><i style="background:var(--keep)"></i>You keep <b>${Math.round(keepPos / R.rev * 100)}%</b></span><span><i style="background:var(--fee)"></i>NMM fee <b>${Math.round(R.fee / R.rev * 100)}%</b>${R.fee > R.rev ? ' (more than revenue)' : ''}</span>`
-    : '';
+  $('#keepSub').textContent = R.keep >= 0 ? `${short(R.keep * 12)} a year · ${R.rev > 0 ? Math.round(R.keep / R.rev * 100) : 0}% of your revenue` : `${inr(-R.keep)} short this month · grow viewers or trim the library`;
+  $('#kBe').textContent = be === null ? '1L+ viewers' : (be <= 100 ? 'Day one' : n0(be) + ' viewers');
+  setBar($('#srcBar'), [{ v: R.adRev, c: 'var(--ads)' }, { v: R.subNet, c: 'var(--subs)' }]);
+  $('#srcLeg').innerHTML = R.rev > 0 ? `<span><i style="background:var(--ads)"></i>Ads <b>${inr(R.adRev)}</b></span><span><i style="background:var(--subs)"></i>Subscriptions <b>${inr(R.subNet)}</b></span>` : '<span>Turn on ads or subscriptions to earn revenue</span>';
+  const kp = Math.max(0, R.keep);
+  setBar($('#splitBar'), [{ v: kp, c: 'var(--keep)' }, { v: R.fee, c: 'var(--fee)' }]);
+  $('#splitLeg').innerHTML = R.rev > 0 ? `<span><i style="background:var(--keep)"></i>You keep <b>${Math.round(kp / R.rev * 100)}%</b></span><span><i style="background:var(--fee)"></i>NMM fee <b>${Math.round(R.fee / R.rev * 100)}%</b></span>` : '';
 
-  const adMin = R.perHour * 0.5;
-  $('#adNote').innerHTML = S.adsOn
-    ? `<b>${adMin.toFixed(adMin % 1 ? 1 : 0)} min of ads per hour</b> (${Math.round(adMin / 60 * 100)}% of viewing time) · ${n0(R.imps)} ads shown a month`
-    : `Ads are off, so free viewers earn nothing. Consider keeping a free tier with ads.`;
-  $('#c-ads').classList.toggle('off', !S.adsOn);
-  $('#c-subs').classList.toggle('off', !S.subsOn);
-  $('#tierBox').style.opacity = S.subsOn ? 1 : .4; $('#tierBox').style.pointerEvents = S.subsOn ? '' : 'none';
+  const adMin = R.perHour * .5;
+  $('#adNote').innerHTML = S.adsOn ? `<b>${+adMin.toFixed(1)} min of ads per hour</b> · ${Math.round(adMin / 60 * 100)}% of viewing time · ${n0(R.imps)} ads shown a month` : `Ads are off, so free viewers earn nothing.`;
+  $('#s-ads').classList.toggle('off', !S.adsOn); $('#s-subs').classList.toggle('off', !S.subsOn);
+  setBar($('#mixBar'), QUAL.map(q => ({ v: S.mix[q] * GBH[q], c: QCOL[q] })));
+  $('#mixNote').innerHTML = `Storage used <b>${n0(R.gb)} GB</b> · ${R.gb <= 1000 ? `fits in the 1,000 GB included` : `<b>${n0(R.gb - 1000)} GB</b> above the 1,000 GB included`}`;
 
-  setBar($('#mixBar'), QUAL.map(q => ({ v: S.mix[q] * GBH[q], c: QCOL[q], l: q })));
-  $('#mixNote').innerHTML = `Storage used: <b>${n0(R.gb)} GB</b> · ${R.gb <= 1000 ? `fits in the 1,000 GB included (${n0(1000 - R.gb)} GB free)` : `${n0(R.gb - 1000)} GB above the 1,000 GB included`}`;
-
-  const li = (l, v, on, cls) => `<li class="${on ? 'on' : ''} ${cls || ''}"><span>${l}</span><span>${v}</span></li>`;
   $('#feeList').innerHTML =
     li(`Viewer fee · ${n0(R.u)} viewers`, inr(R.vFee)) +
-    li(`Storage fee · ${n0(Math.max(0, R.gb - 1000))} GB above 1,000`, inr(R.sFee)) +
+    li(`Storage · ${n0(Math.max(0, R.gb - 1000))} GB over 1 TB`, inr(R.sFee)) +
     li('Standard rate', inr(R.standard), R.rule === 'standard') +
-    li('Fair-Share cap (40% of revenue)', inr(R.cap), R.rule === 'cap') +
+    li('Fair-Share cap · 40% of revenue', inr(R.cap), R.rule === 'cap') +
     li('Minimum service fee', inr(R.minimum), R.rule === 'minimum') +
     li('You pay', inr(R.fee), false, 'tot');
-  $('#feeBadge').textContent = R.rule === 'standard' ? 'You pay the standard rate. It is below 40% of your revenue.'
-    : R.rule === 'cap' ? `Fair-Share Promise applied: you pay 40% of revenue and save ${inr(R.standard - R.fee)} on the standard rate.`
-    : `Minimum service fee applies. It covers hosting and streaming in slower months.`;
+  $('#feeBadge').innerHTML = R.rule === 'standard' ? 'You pay the <b>standard rate</b>. It is below 40% of your revenue.'
+    : R.rule === 'cap' ? `<b>Fair-Share Promise applied.</b> You pay 40% of revenue and save ${inr(R.standard - R.fee)} on the standard rate.`
+    : `<b>Minimum service fee applies.</b> It covers hosting and streaming in slower months.`;
 
-  const tierRows = S.subsOn ? R.tiers.map(t => `<tr><td>${esc(t.name)} plan</td><td data-l="Detail">${n0(t.count)} subscribers × ${inr(t.price)}</td><td data-l="Per month">${inr(t.net)}</td></tr>`).join('') : '';
-  $('#tbl').innerHTML = `<thead><tr><th>Source</th><th>Detail</th><th>Per month</th></tr></thead><tbody>
-   <tr><td>Ads</td><td data-l="Detail">${S.adsOn ? n0(R.imps) + ' ads at ' + inr(S.ecpm) + ' per 1,000' : 'off'}</td><td data-l="Per month">${inr(R.adRev)}</td></tr>
-   ${tierRows}
-   <tr class="tot"><td>Revenue</td><td data-l="Detail">${n0(R.free)} free · ${n0(R.paid)} paying</td><td data-l="Per month">${inr(R.rev)}</td></tr>
-   <tr><td>NMM fee</td><td data-l="Detail">${R.rule === 'cap' ? 'Fair-Share cap' : R.rule === 'minimum' ? 'minimum fee' : 'standard rate'}</td><td data-l="Per month">−${inr(R.fee).replace('−', '')}</td></tr>
-   <tr class="tot"><td>You keep</td><td data-l="Detail">${inr(R.keep * 12)} a year</td><td data-l="Per month">${inr(R.keep)}</td></tr></tbody>`;
+  const tr = (a, b, c, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  $('#tbl').innerHTML = `<thead><tr><th>Source</th><th>Detail</th><th>Per month</th></tr></thead><tbody>` +
+    tr('Ads', S.adsOn ? `${n0(R.imps)} ads × ₹${S.ecpm} per 1,000` : 'off', inr(R.adRev)) +
+    (S.subsOn ? R.tiers.map(t => tr(`${esc(t.name)} plan`, `${n0(t.count)} subscribers × ₹${t.price}`, inr(t.net))).join('') : '') +
+    tr('Revenue', `${n0(R.free)} free · ${n0(R.paid)} paying`, inr(R.rev), 'tot') +
+    tr('NMM fee', R.rule === 'cap' ? 'Fair-Share cap' : R.rule === 'minimum' ? 'minimum fee' : 'standard rate', '−' + inr(R.fee).replace('−', '')) +
+    tr('You keep', `${inr(R.keep * 12)} a year`, inr(R.keep), 'tot') + '</tbody>';
   drawChart(R);
-  document.querySelectorAll('[data-preset]').forEach(b => {
-    const p = PRESETS[b.dataset.preset];
-    b.setAttribute('aria-pressed', Object.keys(p).every(k => S[k] === p[k]) ? 'true' : 'false');
-  });
+  document.querySelectorAll('[data-preset]').forEach(b => { const p = PRESETS[b.dataset.preset]; b.setAttribute('aria-pressed', Object.keys(p).every(k => S[k] === p[k]) ? 'true' : 'false'); });
   $('#undo').disabled = hist.length === 0;
 }
 
-/* ---------- state changes ---------- */
-let last = JSON.stringify(S), timer = 0, pending = null;
-function changed(rebuildTiers) {
+/* ---------- state ---------- */
+let last = JSON.stringify(S), timer = 0, pending = null, raf = 0;
+function changed() {
   if (pending === null) pending = last;
   clearTimeout(timer);
   timer = setTimeout(() => {
     if (pending !== JSON.stringify(S)) { hist.push(pending); if (hist.length > 50) hist.shift(); }
     pending = null; last = JSON.stringify(S);
     try { localStorage.setItem(KEY, last); } catch (e) {}
-    if (rebuildTiers) buildTiers();
-    render();
-  }, 350);
-  render();
+    $('#undo').disabled = hist.length === 0;
+  }, 400);
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(render);
 }
 function load(st) { S = st; buildTiers(); buildMix(); syncSliders(); last = JSON.stringify(S); try { localStorage.setItem(KEY, last); } catch (e) {} render(); }
-
-document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
-  hist.push(JSON.stringify(S)); load(Object.assign(clone(S), PRESETS[b.dataset.preset]));
-}));
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { hist.push(JSON.stringify(S)); load(Object.assign(clone(S), PRESETS[b.dataset.preset])); }));
 $('#undo').addEventListener('click', () => { if (hist.length) load(JSON.parse(hist.pop())); });
 $('#reset').addEventListener('click', () => { hist.push(JSON.stringify(S)); load(clone(DEFAULT)); });
 $('#adsOn').addEventListener('change', e => { S.adsOn = e.target.checked; changed(); });
 $('#subsOn').addEventListener('change', e => { S.subsOn = e.target.checked; changed(); });
-$('#mGo').addEventListener('click', () => $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' }));
-const toast = m => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2200); };
+$('#mGo').addEventListener('click', () => $('#results').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2000); };
 $('#copy').addEventListener('click', async () => {
   const R = compute(S), be = breakEven(S);
   const txt = `OTT app estimate (NMM Softwares simulator)
 Viewers: ${n0(S.users)} a month, ${S.hours} hrs each
 Ads: ${S.adsOn ? `break every ${S.interval} min, ${S.perBreak} ads, ₹${S.ecpm} per 1,000, ${S.fill}% filled` : 'off'}
-Subscriptions: ${S.subsOn ? `${S.subPct}% of viewers; ` + S.tiers.map(t => `${t.name} ₹${t.price} (${t.q}${t.ads ? ', ads' : ''})`).join(', ') : 'off'}
+Subscriptions: ${S.subsOn ? `${S.subPct}% of viewers; ` + S.tiers.map(t => `${t.name} ₹${t.price} (${t.q}${t.ads ? ', with ads' : ''})`).join(', ') : 'off'}
 Library: ${n0(S.libHours)} hours, ${n0(R.gb)} GB
 Revenue: ${inr(R.rev)} / month (ads ${inr(R.adRev)}, subscriptions ${inr(R.subNet)})
 NMM fee: ${inr(R.fee)} / month
 You keep: ${inr(R.keep)} / month (${inr(R.keep * 12)} a year)
-Break-even: ${be === null ? 'over 1,00,000 viewers' : n0(be) + ' viewers'}`;
+Break-even: ${be === null ? 'over 1,00,000 viewers' : n0(be) + ' viewers'}
+NMM Softwares: +91 63801 48971`;
   try { await navigator.clipboard.writeText(txt); toast('Summary copied'); }
   catch (e) { $('#dlgText').value = txt; $('#dlg').showModal(); $('#dlgText').select(); }
 });
 $('#dlgClose').addEventListener('click', () => $('#dlg').close());
 const ro = new ResizeObserver(() => drawChart(compute(S)));
 ro.observe($('#chart'));
-
 buildSliders(); buildTiers(); buildMix(); syncSliders(); render();
 }
 </script>
