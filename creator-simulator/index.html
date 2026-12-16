@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ShortStar creator earnings simulator</title>
-<meta name="claude:search" content="An interactive calculator that estimates what a short-film creator earns each month on ShortStar compared with YouTube, Amazon Prime Video Direct and Instagram Reels. Sliders set films, views, watch time, ads and the creator share; bar and line charts update live on a deep navy page. Similar to a creator payout or RPM calculator.">
+<meta name="claude:search" content="An interactive calculator that estimates what a short-film creator earns each month on ShortStar compared with YouTube, Amazon Prime Video Direct and Instagram Reels. Sliders set films, views, watch time, ads, plan prices and platform costs, and the page applies the monetization bar and 70 or 80 percent creator share; bar and line charts update live on a deep navy page. Similar to a creator payout or RPM calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -58,7 +58,7 @@ details{margin-top:14px;color:var(--mut);font-size:14px}summary{cursor:pointer;m
 <div class="wrap">
 <header>
 <h1>What would your films earn on ShortStar?</h1>
-<p>Move the sliders to match your work. The page compares one month of earnings on ShortStar with YouTube, Amazon Prime Video Direct and Instagram Reels. All figures are in rupees.</p>
+<p>Move the sliders to match your work. Start earning on ShortStar with 3 films and 500 watch hours in 90 days, 8× fewer hours than YouTube asks for. The page compares one month of earnings on ShortStar with YouTube, Amazon Prime Video Direct and Instagram Reels. All figures are in rupees.</p>
 </header>
 <div class="hero" id="hero"></div>
 <div class="grid">
@@ -77,11 +77,12 @@ details{margin-top:14px;color:var(--mut);font-size:14px}summary{cursor:pointer;m
 <section class="panel"><h2 id="bt">Monthly earnings by platform</h2><div class="bars" id="bars"></div><p class="note" id="bnote"></p></section>
 <section class="panel sec"><h2>Earnings as your views grow</h2>
 <div class="legend" id="lg"></div><svg id="ch" height="300" role="img" aria-label="Line chart of monthly earnings against monthly views for each platform"></svg>
-<p class="note">The dotted line marks where you are now. YouTube stays at zero until your channel qualifies for the Partner Program.</p></section>
+<p class="note">The dotted line marks where you are now. ShortStar starts paying at 500 watch hours in 90 days and steps up to an 80% share at 5,000. YouTube stays at zero until your channel qualifies for its Partner Program.</p></section>
 <section class="panel sec"><h2>How each number is worked out</h2><div class="scroll"><table id="tb"></table></div>
 <details><summary>Sources and assumptions</summary>
 <p>YouTube pays creators 55% of ad revenue on long videos. From 1 February 2027, new channels need 8,000 watch hours in 12 months to join (<a href="https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/" style="color:var(--acc)">YouTube blog</a>). Amazon Prime Video Direct pays ₹2 per hour watched in India up to 99,999 hours, then ₹1 (<a href="https://videocentral.amazon.com/support/prime-subscription-access-rate-card" style="color:var(--acc)">rate card</a>). Instagram Reels pay roughly $0.03 per 1,000 views, about ₹2.6 (third-party estimate, <a href="https://topmate.io/blog/instagram-creator-earnings-statistics-2026" style="color:var(--acc)">Topmate</a>).</p>
-<p>ShortStar pays its creator share on revenue after 18% GST and app-store or payment fees. Subscription money is shared by watch time: each hour a subscriber watches earns (price ÷ 1.18 × (1 − store fee) ÷ hours a subscriber watches a month) × creator share. Ad money from free viewers is shared at the same rate. Ad rates, completion and watch habits are estimates you should replace with real figures after launch.</p></details>
+<p>How ShortStar pays: creators earn 70% of revenue after GST, app-store or payment fees and platform costs, rising to 80% for creators with 5,000 or more watch hours in a quarter. Earnings start once you have 3 published films and 500 watch hours in the last 90 days. Watch hours before that count toward the bar, but those earnings are not paid out. Payouts are monthly once your balance passes ₹500. Smaller amounts roll over to the next month.</p>
+<p>How this page works it out: subscription money is shared by watch time. Each hour a subscriber watches earns (average plan price ÷ 1.18 × (1 − store fee) × (1 − platform costs) ÷ hours a subscriber watches a month) × creator share. Plans are ₹29 Lite and the Premium price you set. Ad money from free viewers is shared the same way. Ad rates, completion and watch habits are estimates to replace with real figures after launch.</p></details>
 </section>
 </main></div></div>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -96,14 +97,15 @@ const C=[
  ['g3','breaks','Ad breaks per film',0,6,1,2,v=>v],
  ['g3','fill','Ad slots filled',10,100,5,60,v=>v+'%'],
  ['g3','cpm','Ad rate per 1,000 ads (₹)',20,400,10,120,v=>'₹'+v,'Same rate used for ShortStar and YouTube'],
- ['g4','share','Creator share',70,80,1,75,v=>v+'%','Of revenue after GST and store fees'],
- ['g4','price','Subscription price (incl. GST)',29,299,10,99,v=>'₹'+v+'/mo'],
+ ['g4','price','Premium plan price (incl. GST)',49,299,10,99,v=>'₹'+v+'/mo'],
+ ['g4','lite','Subscribers on the ₹29 Lite plan',0,100,5,30,v=>v+'%','The rest are on the Premium plan'],
  ['g4','fee','Store and payment fees, blended',2,30,1,15,v=>v+'%','15% via Play or App Store, about 2% via your website'],
  ['g4','hps','Hours a subscriber watches a month',2,40,1,10,v=>v+' hrs','Fewer hours means each hour is worth more'],
+ ['g4','pc','Platform costs',0,30,1,10,v=>v+'%','Hosting, streaming and running the app, taken before the creator share'],
  ['g5','reels','Instagram Reels per 1,000 views (₹)',0,20,.5,2.6,v=>'₹'+v]
 ];
 const P={
- 'Just starting':{films:2,len:12,views:3000,comp:65},
+ 'Just starting':{films:3,len:12,views:3000,comp:65},
  'Typical':{films:4,len:15,views:10000,comp:70},
  'Strong':{films:10,len:18,views:60000,comp:75}
 };
@@ -115,7 +117,7 @@ const S=[
 ];
 const def={};C.forEach(c=>def[c[1]]=c[6]);def.ypp=false;
 let st={...def},hist=[];
-try{const s=JSON.parse(localStorage.getItem('ss-sim'));if(s)st={...def,...s}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('ss-sim2'));if(s)st={...def,...s}}catch(e){}
 function fmt(n){return Math.round(n).toLocaleString('en-IN')}
 function inr(n){return '₹'+fmt(n)}
 const $=id=>document.getElementById(id);
@@ -123,13 +125,16 @@ function calc(s,views){
  views=views??s.views;
  const hrs=views*s.len/60*s.comp/100;
  const subHrs=hrs*(1-s.free/100);
- const perHr=s.price/1.18*(1-s.fee/100)/s.hps*s.share/100;
+ const qh=hrs*3, share=qh>=5000?80:70, mon=s.films>=3&&qh>=500;
+ const avg=s.lite/100*29+(1-s.lite/100)*s.price, keep=(1-s.pc/100)*share/100;
+ const perHr=avg/1.18*(1-s.fee/100)/s.hps*keep;
  const ads=v=>v*s.breaks*s.fill/100*s.cpm/1000;
- const ssSub=subHrs*perHr, ssAd=ads(views*s.free/100)*s.share/100;
+ const eSub=subHrs*perHr, eAd=ads(views*s.free/100)*keep;
+ const ssSub=mon?eSub:0, ssAd=mon?eAd:0;
  const ok=s.ypp||hrs*12>=8000;
  const yt=ok?ads(views)*.55:0;
  const ann=hrs*12, pvA=Math.min(ann,99999)*2+Math.max(ann-99999,0)*1;
- return {hrs,subHrs,perHr,ssSub,ssAd,ss:ssSub+ssAd,yt,ok,pv:pvA/12,ig:views/1000*s.reels};
+ return {hrs,qh,share,mon,avg,accr:eSub+eAd,subHrs,perHr,ssSub,ssAd,ss:ssSub+ssAd,yt,ok,pv:pvA/12,ig:views/1000*s.reels};
 }
 function controls(){
  C.forEach(([g,id,l,mn,mx,stp,_,f,h])=>{
@@ -142,23 +147,24 @@ function sync(){
  C.forEach(c=>{$(c[1]).value=st[c[1]];$('o_'+c[1]).textContent=c[7](+st[c[1]])});
  $('ypp').checked=st.ypp;
  document.querySelectorAll('[data-p]').forEach(b=>{const p=P[b.dataset.p];b.classList.toggle('on',Object.keys(p).every(k=>st[k]==p[k]))});
- try{localStorage.setItem('ss-sim',JSON.stringify(st))}catch(e){}
+ try{localStorage.setItem('ss-sim2',JSON.stringify(st))}catch(e){}
  draw();
 }
+function mtodo(r){const n=[];if(st.films<3)n.push(`publish ${3-st.films} more film${3-st.films>1?'s':''}`);if(r.qh<500)n.push(`reach ${fmt(500-r.qh)} more watch hours in 90 days`);return n.length?'To qualify, '+n.join(' and ')+'.':''}
 function draw(){
  const r=calc(st);
  const best=Math.max(r.yt,r.pv,r.ig);
  const mult=best>0?r.ss/best:null;
  $('hero').innerHTML=`
- <div class="tile hi"><b>${inr(r.ss)}</b><span>You'd earn on ShortStar each month</span></div>
- <div class="tile"><b>${inr(r.ss*12)}</b><span>On ShortStar over a year</span></div>
- <div class="tile"><b>${mult?mult.toFixed(1)+'×':'Only one'}</b><span>${mult?'More than your next best platform':'ShortStar is the only platform paying at these numbers'}</span></div>
- <div class="tile"><b>₹${r.perHr.toFixed(2)}</b><span>ShortStar pays you per subscriber hour watched</span></div>`;
+ <div class="tile hi"><b>${r.mon?inr(r.ss):'Not yet'}</b><span>${r.mon?"You'd earn on ShortStar each month":'Monetized on ShortStar. '+mtodo(r)}</span></div>
+ <div class="tile"><b>${r.share}% share</b><span>${r.share==80?'You pass 5,000 watch hours a quarter':fmt(5000-r.qh)+' more watch hours a quarter unlock 80%'}</span></div>
+ <div class="tile"><b>${mult?mult.toFixed(1)+'×':r.mon?'Only one':'–'}</b><span>${mult?'ShortStar compared with your next best platform':r.mon?'ShortStar is the only platform paying at these numbers':'Reach the bar to start earning'}</span></div>
+ <div class="tile"><b>${inr(r.ss*12)}</b><span>On ShortStar over a year</span></div>`;
  const vals=S.map(s=>({...s,v:r[s.k]})),mx=Math.max(...vals.map(v=>v.v),1);
  $('bars').innerHTML=vals.map(s=>`<div class="bar" data-k="${s.k}"><div class="nm"><i style="background:${s.c}"></i>${s.n}</div><div class="t" style="width:${s.v/mx*100}%;background:${s.c}"></div><div class="v">${inr(s.v)}</div></div>`).join('');
- $('bnote').textContent=`Based on ${fmt(r.hrs)} hours watched a month across ${st.films} film${st.films>1?'s':''}.`+(r.ok?'':` YouTube shows ₹0 because ${fmt(r.hrs*12)} hours a year is under the 8,000 hours new channels need.`);
+ $('bnote').textContent=`Based on ${fmt(r.hrs)} hours watched a month (${fmt(r.qh)} a quarter) across ${st.films} film${st.films>1?'s':''}.`+(r.mon&&r.ss<500?' This is under the ₹500 minimum payout, so it rolls over and is paid once your balance passes ₹500.':'')+(r.ok?'':` YouTube shows ₹0 because ${fmt(r.hrs*12)} hours a year is under the 8,000 hours new channels need.`);
  const rows=[
-  ['ShortStar',`${fmt(r.subHrs)} subscriber hours × ₹${r.perHr.toFixed(2)} + ${st.share}% of ad money from free viewers (${inr(r.ssAd)})`,r.ss],
+  ['ShortStar',r.mon?`${fmt(r.subHrs)} subscriber hours × ₹${r.perHr.toFixed(2)} + ${r.share}% of ad money from free viewers after platform costs (${inr(r.ssAd)}). Average plan ₹${r.avg.toFixed(0)}, ${r.share}% creator share`:`Not monetized yet: ${mtodo(r)}`,r.ss],
   ['YouTube',r.ok?`${fmt(st.views)} views × ${st.breaks} ads × ${st.fill}% filled × ₹${st.cpm} per 1,000, creator keeps 55%`:'Not yet in the Partner Program, so no ad money',r.yt],
   ['Prime Video Direct',`${fmt(r.hrs)} hours × ₹2 (₹1 past 99,999 hours a year)`,r.pv],
   ['Instagram Reels',`${fmt(st.views)} views × ₹${st.reels} per 1,000`,r.ig]];
@@ -205,7 +211,7 @@ $('ypp').addEventListener('change',e=>{push();st.ypp=e.target.checked;sync()});
 $('presets').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;push();Object.assign(st,P[k]);sync()});
 $('undo').onclick=()=>{const h=hist.pop();if(h){st=JSON.parse(h);sync()}};
 $('reset').onclick=()=>{push();st={...def};sync()};
-$('copy').onclick=async()=>{const r=calc(st);const t=`ShortStar creator estimate (${st.films} films, ${fmt(st.views)} views/month, ${st.share}% share)\nShortStar: ${inr(r.ss)}/month\nYouTube: ${inr(r.yt)}\nPrime Video Direct: ${inr(r.pv)}\nInstagram Reels: ${inr(r.ig)}`;
+$('copy').onclick=async()=>{const r=calc(st);const t=`ShortStar creator estimate (${st.films} films, ${fmt(st.views)} views/month, ${r.share}% share)\nShortStar: ${inr(r.ss)}/month\nYouTube: ${inr(r.yt)}\nPrime Video Direct: ${inr(r.pv)}\nInstagram Reels: ${inr(r.ig)}`;
  try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}};
 const ro=new ResizeObserver(()=>line());ro.observe(svg);
 sync();
