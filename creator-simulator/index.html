@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShortStar creator earnings simulator</title>
+<meta name="claude:search" content="An interactive calculator that estimates what a short-film creator earns each month on ShortStar compared with YouTube, Amazon Prime Video Direct and Instagram Reels. Sliders set films, views, watch time, ads and the creator share; bar and line charts update live on a deep navy page. Similar to a creator payout or RPM calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#26346b;--ink:#eef1fb;--mut:#a7b0d3;--acc:#f7e463;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,50px);font-weight:800}
+h2{font-size:22px;font-weight:800;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+header p{color:var(--mut);max-width:70ch;margin:10px 0 0}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:22px 0}
+.tile{background:var(--panel);border-radius:14px;padding:16px 18px}
+.tile b{display:block;font:800 clamp(28px,4vw,40px)/1.05 "Red Hat Display",sans-serif}
+.tile span{color:var(--mut);font-size:14px}
+.tile.hi{background:var(--acc);color:#0b1433}.tile.hi span{color:#2b2f45}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:16px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font:800 15px "Red Hat Display",sans-serif;margin-bottom:6px;color:var(--acc)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:10px 0}
+.ctl label{font-size:14px}.ctl output{font-weight:700;font-size:14px;text-align:end}
+.ctl input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc)}
+.ctl small{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.3}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.presets,.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:700 14px "Red Hat Text",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#0e1838;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#0b1433;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px;border-radius:8px}
+.bar:hover{background:#0e1838}
+.bar .t{height:22px;border-radius:0 4px 4px 0;min-width:2px}
+.bar .v{font-weight:700;white-space:nowrap}
+.bar .nm{display:flex;gap:8px;align-items:center}.bar .nm i{width:10px;height:10px;border-radius:3px;flex:none}
+.note{color:var(--mut);font-size:13px;margin-top:6px}
+.sec{margin-top:20px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--mut);font:12px "Red Hat Text",sans-serif}
+.tip{position:fixed;pointer-events:none;background:#050b22;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;display:none;z-index:5;min-width:180px}
+.tip div{display:flex;justify-content:space-between;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-bottom:6px}
+.legend span{display:flex;gap:6px;align-items:center}.legend i{width:14px;height:3px;border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+td.n{text-align:end;white-space:nowrap;font-weight:700}
+details{margin-top:14px;color:var(--mut);font-size:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:700}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:no-preference){.bar .t{transition:width .25s}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) auto}.bar .t{grid-column:1/-1;grid-row:2}}
+</style></head><body>
+<div class="wrap">
+<header>
+<h1>What would your films earn on ShortStar?</h1>
+<p>Move the sliders to match your work. The page compares one month of earnings on ShortStar with YouTube, Amazon Prime Video Direct and Instagram Reels. All figures are in rupees.</p>
+</header>
+<div class="hero" id="hero"></div>
+<div class="grid">
+<form class="panel" id="f" onsubmit="return false">
+<div class="presets" id="presets"></div>
+<fieldset><legend>Your films</legend><div id="g1"></div></fieldset>
+<fieldset><legend>How people watch</legend><div id="g2"></div></fieldset>
+<fieldset><legend>Ads</legend><div id="g3"></div></fieldset>
+<fieldset><legend>ShortStar plan</legend><div id="g4"></div></fieldset>
+<fieldset><legend>Other platforms</legend><div id="g5"></div>
+<label class="chk"><input type="checkbox" id="ypp"> I'm already in the YouTube Partner Program</label></fieldset>
+<div class="btns"><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset</button><button type="button" id="copy">Copy summary</button></div>
+<div class="note" id="copied" aria-live="polite"></div>
+</form>
+<main>
+<section class="panel"><h2 id="bt">Monthly earnings by platform</h2><div class="bars" id="bars"></div><p class="note" id="bnote"></p></section>
+<section class="panel sec"><h2>Earnings as your views grow</h2>
+<div class="legend" id="lg"></div><svg id="ch" height="300" role="img" aria-label="Line chart of monthly earnings against monthly views for each platform"></svg>
+<p class="note">The dotted line marks where you are now. YouTube stays at zero until your channel qualifies for the Partner Program.</p></section>
+<section class="panel sec"><h2>How each number is worked out</h2><div class="scroll"><table id="tb"></table></div>
+<details><summary>Sources and assumptions</summary>
+<p>YouTube pays creators 55% of ad revenue on long videos. From 1 February 2027, new channels need 8,000 watch hours in 12 months to join (<a href="https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/" style="color:var(--acc)">YouTube blog</a>). Amazon Prime Video Direct pays ₹2 per hour watched in India up to 99,999 hours, then ₹1 (<a href="https://videocentral.amazon.com/support/prime-subscription-access-rate-card" style="color:var(--acc)">rate card</a>). Instagram Reels pay roughly $0.03 per 1,000 views, about ₹2.6 (third-party estimate, <a href="https://topmate.io/blog/instagram-creator-earnings-statistics-2026" style="color:var(--acc)">Topmate</a>).</p>
+<p>ShortStar pays its creator share on revenue after 18% GST and app-store or payment fees. Subscription money is shared by watch time: each hour a subscriber watches earns (price ÷ 1.18 × (1 − store fee) ÷ hours a subscriber watches a month) × creator share. Ad money from free viewers is shared at the same rate. Ad rates, completion and watch habits are estimates you should replace with real figures after launch.</p></details>
+</section>
+</main></div></div>
+<div class="tip" id="tip" role="tooltip"></div>
+<script>
+{
+const C=[
+ ['g1','films','Films on the platform',1,30,1,4,v=>v,'Short films you have uploaded'],
+ ['g1','len','Average film length',3,60,1,15,v=>v+' min'],
+ ['g2','views','Views a month, all films',500,200000,500,10000,v=>fmt(v),'Starts of your films across the month'],
+ ['g2','comp','Average share watched',20,100,5,70,v=>v+'%','How much of a film a viewer watches on average'],
+ ['g2','free','Viewers on the free, ad plan',0,100,5,40,v=>v+'%','On ShortStar the rest are paying subscribers'],
+ ['g3','breaks','Ad breaks per film',0,6,1,2,v=>v],
+ ['g3','fill','Ad slots filled',10,100,5,60,v=>v+'%'],
+ ['g3','cpm','Ad rate per 1,000 ads (₹)',20,400,10,120,v=>'₹'+v,'Same rate used for ShortStar and YouTube'],
+ ['g4','share','Creator share',70,80,1,75,v=>v+'%','Of revenue after GST and store fees'],
+ ['g4','price','Subscription price (incl. GST)',29,299,10,99,v=>'₹'+v+'/mo'],
+ ['g4','fee','Store and payment fees, blended',2,30,1,15,v=>v+'%','15% via Play or App Store, about 2% via your website'],
+ ['g4','hps','Hours a subscriber watches a month',2,40,1,10,v=>v+' hrs','Fewer hours means each hour is worth more'],
+ ['g5','reels','Instagram Reels per 1,000 views (₹)',0,20,.5,2.6,v=>'₹'+v]
+];
+const P={
+ 'Just starting':{films:2,len:12,views:3000,comp:65},
+ 'Typical':{films:4,len:15,views:10000,comp:70},
+ 'Strong':{films:10,len:18,views:60000,comp:75}
+};
+const S=[
+ {k:'ss',n:'ShortStar',c:'var(--s1)'},
+ {k:'yt',n:'YouTube',c:'var(--s2)'},
+ {k:'pv',n:'Prime Video Direct',c:'var(--s3)'},
+ {k:'ig',n:'Instagram Reels',c:'var(--s4)'}
+];
+const def={};C.forEach(c=>def[c[1]]=c[6]);def.ypp=false;
+let st={...def},hist=[];
+try{const s=JSON.parse(localStorage.getItem('ss-sim'));if(s)st={...def,...s}}catch(e){}
+function fmt(n){return Math.round(n).toLocaleString('en-IN')}
+function inr(n){return '₹'+fmt(n)}
+const $=id=>document.getElementById(id);
+function calc(s,views){
+ views=views??s.views;
+ const hrs=views*s.len/60*s.comp/100;
+ const subHrs=hrs*(1-s.free/100);
+ const perHr=s.price/1.18*(1-s.fee/100)/s.hps*s.share/100;
+ const ads=v=>v*s.breaks*s.fill/100*s.cpm/1000;
+ const ssSub=subHrs*perHr, ssAd=ads(views*s.free/100)*s.share/100;
+ const ok=s.ypp||hrs*12>=8000;
+ const yt=ok?ads(views)*.55:0;
+ const ann=hrs*12, pvA=Math.min(ann,99999)*2+Math.max(ann-99999,0)*1;
+ return {hrs,subHrs,perHr,ssSub,ssAd,ss:ssSub+ssAd,yt,ok,pv:pvA/12,ig:views/1000*s.reels};
+}
+function controls(){
+ C.forEach(([g,id,l,mn,mx,stp,_,f,h])=>{
+  $(g).insertAdjacentHTML('beforeend',`<div class="ctl"><label for="${id}">${l}</label><output id="o_${id}"></output><input type="range" id="${id}" min="${mn}" max="${mx}" step="${stp}">${h?`<small>${h}</small>`:''}</div>`);
+ });
+ $('presets').innerHTML=Object.keys(P).map(k=>`<button type="button" data-p="${k}">${k}</button>`).join('');
+}
+function push(){hist.push(JSON.stringify(st));if(hist.length>50)hist.shift()}
+function sync(){
+ C.forEach(c=>{$(c[1]).value=st[c[1]];$('o_'+c[1]).textContent=c[7](+st[c[1]])});
+ $('ypp').checked=st.ypp;
+ document.querySelectorAll('[data-p]').forEach(b=>{const p=P[b.dataset.p];b.classList.toggle('on',Object.keys(p).every(k=>st[k]==p[k]))});
+ try{localStorage.setItem('ss-sim',JSON.stringify(st))}catch(e){}
+ draw();
+}
+function draw(){
+ const r=calc(st);
+ const best=Math.max(r.yt,r.pv,r.ig);
+ const mult=best>0?r.ss/best:null;
+ $('hero').innerHTML=`
+ <div class="tile hi"><b>${inr(r.ss)}</b><span>You'd earn on ShortStar each month</span></div>
+ <div class="tile"><b>${inr(r.ss*12)}</b><span>On ShortStar over a year</span></div>
+ <div class="tile"><b>${mult?mult.toFixed(1)+'×':'Only one'}</b><span>${mult?'More than your next best platform':'ShortStar is the only platform paying at these numbers'}</span></div>
+ <div class="tile"><b>₹${r.perHr.toFixed(2)}</b><span>ShortStar pays you per subscriber hour watched</span></div>`;
+ const vals=S.map(s=>({...s,v:r[s.k]})),mx=Math.max(...vals.map(v=>v.v),1);
+ $('bars').innerHTML=vals.map(s=>`<div class="bar" data-k="${s.k}"><div class="nm"><i style="background:${s.c}"></i>${s.n}</div><div class="t" style="width:${s.v/mx*100}%;background:${s.c}"></div><div class="v">${inr(s.v)}</div></div>`).join('');
+ $('bnote').textContent=`Based on ${fmt(r.hrs)} hours watched a month across ${st.films} film${st.films>1?'s':''}.`+(r.ok?'':` YouTube shows ₹0 because ${fmt(r.hrs*12)} hours a year is under the 8,000 hours new channels need.`);
+ const rows=[
+  ['ShortStar',`${fmt(r.subHrs)} subscriber hours × ₹${r.perHr.toFixed(2)} + ${st.share}% of ad money from free viewers (${inr(r.ssAd)})`,r.ss],
+  ['YouTube',r.ok?`${fmt(st.views)} views × ${st.breaks} ads × ${st.fill}% filled × ₹${st.cpm} per 1,000, creator keeps 55%`:'Not yet in the Partner Program, so no ad money',r.yt],
+  ['Prime Video Direct',`${fmt(r.hrs)} hours × ₹2 (₹1 past 99,999 hours a year)`,r.pv],
+  ['Instagram Reels',`${fmt(st.views)} views × ₹${st.reels} per 1,000`,r.ig]];
+ $('tb').innerHTML='<tr><th>Platform</th><th>How it is worked out</th><th style="text-align:end">A month</th></tr>'+rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td class="n">${inr(x[2])}</td></tr>`).join('');
+ line();
+}
+const svg=$('ch'),tip=$('tip');let geo=null;
+function line(){
+ const W=svg.clientWidth||600,H=300,m={l:64,r:120,t:10,b:34};
+ if(W<520)m.r=16;
+ const xmax=Math.max(20000,Math.ceil(st.views*3/10000)*10000),N=80;
+ const pts=[...Array(N+1)].map((_,i)=>{const v=xmax*i/N;return {v,r:calc(st,v)}});
+ const ymax=Math.max(...pts.flatMap(p=>S.map(s=>p.r[s.k])),1)*1.08;
+ const X=v=>m.l+(W-m.l-m.r)*v/xmax,Y=y=>H-m.b-(H-m.t-m.b)*y/ymax;
+ let g='';
+ for(let i=0;i<=4;i++){const y=ymax*i/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="#26346b"/><text x="${m.l-8}" y="${Y(y)+4}" text-anchor="end">${inr(y)}</text>`}
+ for(let i=0;i<=4;i++){const v=xmax*i/4;g+=`<text x="${X(v)}" y="${H-12}" text-anchor="middle">${fmt(v)}</text>`}
+ g+=`<text x="${W-m.r}" y="${H}" text-anchor="end">views a month</text>`;
+ g+=`<line x1="${X(st.views)}" x2="${X(st.views)}" y1="${m.t}" y2="${H-m.b}" stroke="#a7b0d3" stroke-dasharray="3 4"/>`;
+ const ends=[];
+ S.forEach(s=>{const d=pts.map((p,i)=>(i?'L':'M')+X(p.v).toFixed(1)+' '+Y(p.r[s.k]).toFixed(1)).join('');
+  g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.k=='ss'?3:2}" stroke-linejoin="round"/>`;
+  const now=calc(st)[s.k];g+=`<circle cx="${X(st.views)}" cy="${Y(now)}" r="4.5" fill="${s.c}" stroke="#121d45" stroke-width="2"/>`;
+  ends.push({s,y:Y(pts[N].r[s.k])});});
+ if(W>=520){ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
+  ends.forEach(e=>g+=`<text x="${W-m.r+8}" y="${e.y+4}" style="fill:var(--ink)">${e.s.n}</text>`);}
+ g+=`<line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="#eef1fb" stroke-opacity=".4" style="display:none"/><rect x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent" id="hit"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;geo={X,m,W,xmax};
+ $('lg').innerHTML=S.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('');
+}
+svg.addEventListener('pointermove',e=>{
+ if(!geo)return;const b=svg.getBoundingClientRect(),x=e.clientX-b.left;
+ const v=Math.max(0,Math.min(geo.xmax,(x-geo.m.l)/(geo.W-geo.m.l-geo.m.r)*geo.xmax));
+ const r=calc(st,v),xh=svg.querySelector('#xh');xh.setAttribute('x1',geo.X(v));xh.setAttribute('x2',geo.X(v));xh.style.display='';
+ tip.innerHTML=`<b>${fmt(v)} views a month</b>`+S.map(s=>`<div><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.c}"></i> ${s.n}</span><b>${inr(r[s.k])}</b></div>`).join('');
+ tip.style.display='block';const tx=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=tx+'px';tip.style.top=(e.clientY+14)+'px';
+});
+svg.addEventListener('pointerleave',()=>{tip.style.display='none';const xh=svg.querySelector('#xh');if(xh)xh.style.display='none'});
+controls();
+$('f').addEventListener('pointerdown',e=>{if(e.target.type=='range')push()});
+$('f').addEventListener('keydown',e=>{if(e.target.type=='range')push()});
+$('f').addEventListener('input',e=>{const t=e.target;if(t.type=='range'){st[t.id]=+t.value;sync()}});
+$('ypp').addEventListener('change',e=>{push();st.ypp=e.target.checked;sync()});
+$('presets').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;push();Object.assign(st,P[k]);sync()});
+$('undo').onclick=()=>{const h=hist.pop();if(h){st=JSON.parse(h);sync()}};
+$('reset').onclick=()=>{push();st={...def};sync()};
+$('copy').onclick=async()=>{const r=calc(st);const t=`ShortStar creator estimate (${st.films} films, ${fmt(st.views)} views/month, ${st.share}% share)\nShortStar: ${inr(r.ss)}/month\nYouTube: ${inr(r.yt)}\nPrime Video Direct: ${inr(r.pv)}\nInstagram Reels: ${inr(r.ig)}`;
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}};
+const ro=new ResizeObserver(()=>line());ro.observe(svg);
+sync();
+}
+</script></body></html>
