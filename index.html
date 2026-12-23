@@ -302,7 +302,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <li><b>Ad revenue</b> = viewers who see ads × hours watched × ads per hour × share of ad slots filled × (earnings per 1,000 ads ÷ 1,000). Each ad is 30 seconds.</li>
         <li><b>Subscription revenue</b> = subscribers × plan price, minus 18% GST (included in the price), minus the payment fee: 15% through Google Play / App Store, about 2% through your website.</li>
         <li><b>Storage</b> = library hours × GB per hour for each film's best quality, because every lower quality is stored too: 720p 2.1 GB/hr, 1080p 4.1, 2K 7.3, 4K 9.5.</li>
-        <li><b>NMM fee</b> = viewer fee (₹3.50 per viewer for the first 10,000, ₹3.00 up to 50,000, ₹2.50 above; at least ₹10,000) + storage fee (1,000 GB included, then ₹4 per GB). Never more than 40% of your revenue, and never below the minimum service fee: ₹6,500 up to 3,000 viewers, rising smoothly to ₹8,500 at 5,000, ₹18,500 at 10,000, ₹33,500 at 25,000, ₹84,500 at 50,000 and ₹1,31,500 at 1,00,000, plus ₹3.50 per GB above 1,000 GB.</li>
+        <li><b>NMM fee</b> = viewer fee (₹3.50 per viewer for the first 10,000, ₹3.00 up to 50,000, ₹2.50 above; at least ₹10,000) + storage fee (1,000 GB included, then ₹4 per GB). Never more than 40% of your revenue, and never below the minimum service fee: ₹10,000 up to 5,000 viewers, rising smoothly to ₹18,500 at 10,000, ₹33,500 at 25,000, ₹84,500 at 50,000 and ₹1,31,500 at 1,00,000, plus ₹3.50 per GB above 1,000 GB.</li>
         <li><b>You keep</b> = revenue − NMM fee. It doesn't include your content, marketing, developer accounts or tax.</li>
         <li>These are estimates. Ad earnings vary the most; your real rate is known after the first few months.</li>
       </ul>
@@ -341,7 +341,7 @@ document.querySelectorAll('#theme button').forEach(b => b.addEventListener('clic
 const GBH = { '720p': 2.09, '1080p': 4.12, '2K': 7.27, '4K': 9.52 };
 const QUAL = ['720p', '1080p', '2K', '4K'];
 const QCOL = { '720p': '#38a3e8', '1080p': 'var(--fee)', '2K': '#e0569a', '4K': 'var(--subs)' };
-const MIN_TABLE = [[3000, 6500], [5000, 8500], [10000, 18500], [25000, 33500], [50000, 84500], [100000, 131500]];
+const MIN_TABLE = [[3000, 10000], [5000, 10000], [10000, 18500], [25000, 33500], [50000, 84500], [100000, 131500]];
 const SLABS = [[10000, 3.5], [50000, 3.0], [Infinity, 2.5]];
 const PRESETS = {
   slow: { hours: 6, subPct: 4, ecpm: 50, fill: 60 },
